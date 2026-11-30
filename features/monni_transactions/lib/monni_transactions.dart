@@ -1,6 +1,14 @@
 /// Public API of the monni_transactions feature.
 library;
 
+// DriftTransactionRepository is for `app` only, which builds the
+// dependencies. Everyone else uses TransactionRepository.
+export 'src/data/drift_transaction_repository.dart';
+export 'src/domain/month_summary.dart';
+export 'src/domain/transaction.dart';
+export 'src/domain/transaction_failure.dart';
+export 'src/domain/transaction_input.dart';
+export 'src/domain/transaction_repository.dart';
 export 'src/ui/new_transaction_screen.dart';
 export 'src/ui/transactions_screen.dart';
 

@@ -16,6 +16,7 @@ dependencies:
   infrastructure: ^0.0.1
   l10n: ^0.0.1
   monni_categories: ^0.0.1
+  drift: ^2.35.4
 
 dev_dependencies:
   flutter_test:
