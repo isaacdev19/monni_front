@@ -44,6 +44,10 @@ jobs:
         # Fails if pubspec.lock is out of date instead of silently changing it.
         run: dart pub get --enforce-lockfile
 
+      - name: Generate code
+        # Generated code (localizations) is gitignored. Analyze and test need it.
+        run: dart run melos run gen
+
       - name: Analyze
         run: dart run melos run analyze
 
