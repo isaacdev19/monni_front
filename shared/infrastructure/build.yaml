@@ -1,0 +1,10 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Used by `drift_dev make-migrations` to export each schema version.
+          databases:
+            monni: lib/src/database/monni_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/

@@ -59,12 +59,11 @@ melos:
           - test
         flutter: true
     gen:
-      description: Generate code (localizations). Run it after cloning.
-      # Add gen_build_runner here when the first package depends on
-      # build_runner (Drift). With no such package, melos prints a
-      # NoPackageFoundScriptException and its help text.
+      description: Generate code (localizations, Drift). Run it after cloning.
       steps:
         - gen_l10n
+        - gen_build_runner
+        - gen_drift_schemas
     gen_l10n:
       private: true
       description: Run flutter gen-l10n in packages that have an l10n.yaml.
@@ -76,8 +75,19 @@ melos:
       private: true
       description: Run build_runner in packages that depend on it.
       exec:
-        command: dart run build_runner build --delete-conflicting-outputs
+        # build_runner 2.16 removed --delete-conflicting-outputs; it always
+        # replaces stale outputs.
+        command: dart run build_runner build
         concurrency: 1
       packageFilters:
         dependsOn:
           - build_runner
+    gen_drift_schemas:
+      private: true
+      description: Generate the Drift schema test helpers from the exported schemas.
+      exec:
+        command: mkdir -p test/drift/monni/generated && dart run drift_dev schema generate drift_schemas/monni/ test/drift/monni/generated/
+        concurrency: 1
+      packageFilters:
+        dirExists:
+          - drift_schemas
