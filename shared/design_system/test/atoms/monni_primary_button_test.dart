@@ -11,7 +11,7 @@ void main() {
     var taps = 0;
     await pumpThemed(
       tester,
-      MonniPrimaryButton(label: 'Guardar transacción', onPressed: () => taps++),
+      MonniPrimaryButton(label: 'Guardar movimiento', onPressed: () => taps++),
     );
 
     expect(tester.getSize(find.byType(MonniPrimaryButton)).height, 54);
@@ -22,7 +22,7 @@ void main() {
       ),
     );
     expect(material.color, MonniColors.light.brand.green);
-    final text = tester.widget<Text>(find.text('Guardar transacción'));
+    final text = tester.widget<Text>(find.text('Guardar movimiento'));
     expect(text.style!.fontFamily, MonniTypography.buttonPrimary.fontFamily);
     expect(text.style!.fontSize, 14);
     expect(text.style!.color, MonniColors.light.text.inverse);
@@ -31,11 +31,7 @@ void main() {
     expect(taps, 1);
     expect(
       tester.getSemantics(find.byType(MonniPrimaryButton)),
-      isSemantics(
-        label: 'Guardar transacción',
-        isButton: true,
-        isEnabled: true,
-      ),
+      isSemantics(label: 'Guardar movimiento', isButton: true, isEnabled: true),
     );
   });
 

@@ -123,18 +123,15 @@ class ComponentsPage extends StatelessWidget {
         _Padded(
           Column(
             children: [
-              MonniPrimaryButton(
-                label: 'Guardar transacción',
-                onPressed: () {},
-              ),
+              MonniPrimaryButton(label: 'Guardar movimiento', onPressed: () {}),
               const SizedBox(height: 12),
               const MonniPrimaryButton(
-                label: 'Guardar transacción',
+                label: 'Guardar movimiento',
                 onPressed: null,
               ),
               const SizedBox(height: 12),
               MonniPrimaryButton(
-                label: 'Guardar transacción',
+                label: 'Guardar movimiento',
                 onPressed: () {},
                 isLoading: true,
               ),

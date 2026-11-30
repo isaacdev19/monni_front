@@ -121,7 +121,7 @@ void main() {
     await _pump(tester);
 
     for (final text in [
-      'Nueva transacción',
+      'Nuevo movimiento',
       'Registrar',
       'Gasto',
       'Ingreso',
@@ -134,7 +134,7 @@ void main() {
       'Fecha',
       'Hoy, 4 de noviembre',
       'Nota',
-      'Guardar transacción',
+      'Guardar movimiento',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
@@ -161,7 +161,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MonniCategoryOption), findsNWidgets(3));
-    for (final name in ['Salario', 'Trabajo independiente', 'Otros ingresos']) {
+    for (final name in ['Salario', 'Independiente', 'Otros']) {
       expect(_isSelected(tester, name), isFalse, reason: name);
     }
     expect(find.text('Tipo de gasto'), findsNothing);
@@ -196,7 +196,7 @@ void main() {
     );
 
     await tester.tap(
-      find.descendant(of: sheet, matching: find.text('Internet y celular')),
+      find.descendant(of: sheet, matching: find.text('Internet')),
     );
     await tester.pumpAndSettle();
 
@@ -209,7 +209,7 @@ void main() {
       ('Mercado', false),
       ('Comida', false),
       ('Transporte', false),
-      ('Internet y celular', true),
+      ('Internet', true),
     ]);
   });
 
