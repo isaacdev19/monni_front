@@ -1,12 +1,17 @@
+import 'package:app/src/bootstrap.dart';
 import 'package:app/src/router.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   MonniFonts.registerLicenses();
-  runApp(const ProviderScope(child: MonniApp()));
+  final container = await bootstrap();
+  runApp(
+    UncontrolledProviderScope(container: container, child: const MonniApp()),
+  );
 }
 
 /// Root of the monni app. Must sit under a [ProviderScope].
