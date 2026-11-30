@@ -12,3 +12,4 @@ export 'src/domain/category_failure.dart';
 export 'src/domain/category_icon.dart';
 export 'src/domain/category_name.dart';
 export 'src/domain/category_repository.dart';
+export 'src/ui/category_visual.dart';
