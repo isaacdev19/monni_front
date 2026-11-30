@@ -43,5 +43,53 @@
   "recurringScreenTitle": "Gastos fijos",
   "@recurringScreenTitle": {
     "description": "Title of the recurring items screen."
+  },
+  "categoriesDefaultMarket": "Mercado",
+  "@categoriesDefaultMarket": {
+    "description": "Name of a default expense category created on first launch. Saved once as user data: changing this text later does not rename existing categories."
+  },
+  "categoriesDefaultFood": "Comida",
+  "@categoriesDefaultFood": {
+    "description": "Name of a default expense category created on first launch. Saved once as user data: changing this text later does not rename existing categories."
+  },
+  "categoriesDefaultTransport": "Transporte",
+  "@categoriesDefaultTransport": {
+    "description": "Name of a default expense category created on first launch. Saved once as user data: changing this text later does not rename existing categories."
+  },
+  "categoriesDefaultHome": "Hogar",
+  "@categoriesDefaultHome": {
+    "description": "Name of a default expense category created on first launch. Saved once as user data: changing this text later does not rename existing categories."
+  },
+  "categoriesDefaultUtilities": "Servicios",
+  "@categoriesDefaultUtilities": {
+    "description": "Name of a default expense category created on first launch. Saved once as user data: changing this text later does not rename existing categories."
+  },
+  "categoriesDefaultPhoneInternet": "Internet y celular",
+  "@categoriesDefaultPhoneInternet": {
+    "description": "Name of a default expense category created on first launch. Saved once as user data: changing this text later does not rename existing categories."
+  },
+  "categoriesDefaultHealth": "Salud",
+  "@categoriesDefaultHealth": {
+    "description": "Name of a default expense category created on first launch. Saved once as user data: changing this text later does not rename existing categories."
+  },
+  "categoriesDefaultEducation": "Educación",
+  "@categoriesDefaultEducation": {
+    "description": "Name of a default expense category created on first launch. Saved once as user data: changing this text later does not rename existing categories."
+  },
+  "categoriesDefaultOtherExpenses": "Otros gastos",
+  "@categoriesDefaultOtherExpenses": {
+    "description": "Name of a default expense category created on first launch. Saved once as user data: changing this text later does not rename existing categories."
+  },
+  "categoriesDefaultSalary": "Salario",
+  "@categoriesDefaultSalary": {
+    "description": "Name of a default income category created on first launch. Saved once as user data: changing this text later does not rename existing categories."
+  },
+  "categoriesDefaultFreelance": "Trabajo independiente",
+  "@categoriesDefaultFreelance": {
+    "description": "Name of a default income category created on first launch. Saved once as user data: changing this text later does not rename existing categories."
+  },
+  "categoriesDefaultOtherIncome": "Otros ingresos",
+  "@categoriesDefaultOtherIncome": {
+    "description": "Name of a default income category created on first launch. Saved once as user data: changing this text later does not rename existing categories."
   }
 }
