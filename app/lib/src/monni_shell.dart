@@ -35,7 +35,10 @@ class MonniShell extends StatelessWidget {
         ],
         selectedIndex: index < 0 ? 0 : index,
         onItemSelected: (i) => context.go(shellTabs[i].route),
-        onAddPressed: () => unawaited(context.push<void>(newTransactionRoute)),
+        // Already registering: do not stack a second form.
+        onAddPressed: location == newTransactionRoute
+            ? () {}
+            : () => unawaited(context.push<void>(newTransactionRoute)),
         addLabel: l10n.shellAddButtonLabel,
       ),
     );

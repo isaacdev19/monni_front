@@ -1,5 +1,8 @@
+import 'package:app/src/categories/categories_providers.dart';
 import 'package:app/src/monni_shell.dart';
+import 'package:app/src/transactions/transactions_providers.dart';
 import 'package:design_system/design_system.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
@@ -42,8 +45,9 @@ final List<ShellTab> shellTabs = [
 /// ├── /home
 /// ├── /transactions
 /// ├── /budget
-/// └── /recurring
-/// /transactions/new   full screen, without the bottom nav
+/// ├── /recurring
+/// └── /transactions/new   pushed over the current tab; the bar stays and
+///                         marks "Movimientos" (Figma "Registrar")
 /// ```
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -69,14 +73,30 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
             path: recurringRoute,
             builder: (context, state) => const RecurringScreen(),
           ),
+          GoRoute(
+            path: newTransactionRoute,
+            builder: (context, state) => Consumer(
+              builder: (context, ref, _) => NewTransactionScreen(
+                transactions: ref.watch(transactionRepositoryProvider),
+                categories: ref.watch(categoryRepositoryProvider),
+                onSaved: () => _closeNewTransaction(context),
+              ),
+            ),
+          ),
         ],
-      ),
-      GoRoute(
-        path: newTransactionRoute,
-        builder: (context, state) => const NewTransactionScreen(),
       ),
     ],
   );
   ref.onDispose(router.dispose);
   return router;
 });
+
+/// After saving, back to where the user pressed "+"; with nothing to go
+/// back to (a deep link), to the transactions tab.
+void _closeNewTransaction(BuildContext context) {
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go(transactionsRoute);
+  }
+}
