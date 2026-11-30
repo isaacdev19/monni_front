@@ -1,0 +1,6 @@
+analyzer:
+  exclude:
+    - build/**
+    # Output of `flutter gen-l10n`: it uses relative imports and is not ours.
+    - lib/src/generated/**
+include: ../../analysis_options.yaml

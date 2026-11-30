@@ -1,0 +1,13 @@
+# Config for `flutter gen-l10n`. Run it with `melos run gen`.
+arb-dir: lib/arb
+template-arb-file: app_es.arb
+# Generated code is gitignored (see .gitignore) and created by `melos run gen`.
+output-dir: lib/src/generated
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+# AppLocalizations.of(context) returns a non-null instance.
+nullable-getter: false
+# Every key needs its @key entry with a description.
+required-resource-attributes: true
+# Keeps the output dart-formatted, so `melos run format` stays clean.
+format: true

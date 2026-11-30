@@ -1,42 +1,37 @@
 import 'package:app/src/monni_shell.dart';
-import 'package:app/src/ui_strings.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:monni_budget/monni_budget.dart';
 import 'package:monni_home/monni_home.dart';
 import 'package:monni_recurring/monni_recurring.dart';
 import 'package:monni_transactions/monni_transactions.dart';
 
-/// A bottom nav tab: its route and how it looks in the bar.
-typedef ShellTab = ({String route, MonniBottomNavItem item});
+/// A bottom nav tab: its route, its icon and its label from the ARB.
+typedef ShellTab = ({
+  String route,
+  MonniIconGlyph icon,
+  String Function(AppLocalizations l10n) label,
+});
 
 /// The four tabs, left to right.
-const List<ShellTab> shellTabs = [
-  (
-    route: homeRoute,
-    item: MonniBottomNavItem(label: UiStrings.home, icon: MonniIconGlyph.home),
-  ),
+final List<ShellTab> shellTabs = [
+  (route: homeRoute, icon: MonniIconGlyph.home, label: (l) => l.shellNavHome),
   (
     route: transactionsRoute,
-    item: MonniBottomNavItem(
-      label: UiStrings.transactions,
-      icon: MonniIconGlyph.receipt,
-    ),
+    icon: MonniIconGlyph.receipt,
+    label: (l) => l.shellNavTransactions,
   ),
   (
     route: budgetRoute,
-    item: MonniBottomNavItem(
-      label: UiStrings.budget,
-      icon: MonniIconGlyph.chart,
-    ),
+    icon: MonniIconGlyph.chart,
+    label: (l) => l.shellNavBudget,
   ),
   (
     route: recurringRoute,
-    item: MonniBottomNavItem(
-      label: UiStrings.recurring,
-      icon: MonniIconGlyph.calendar,
-    ),
+    icon: MonniIconGlyph.calendar,
+    label: (l) => l.shellNavRecurring,
   ),
 ];
 
@@ -60,30 +55,25 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: homeRoute,
-            builder: (context, state) =>
-                const HomeScreen(title: UiStrings.home),
+            builder: (context, state) => const HomeScreen(),
           ),
           GoRoute(
             path: transactionsRoute,
-            builder: (context, state) =>
-                const TransactionsScreen(title: UiStrings.transactions),
+            builder: (context, state) => const TransactionsScreen(),
           ),
           GoRoute(
             path: budgetRoute,
-            builder: (context, state) =>
-                const BudgetScreen(title: UiStrings.budget),
+            builder: (context, state) => const BudgetScreen(),
           ),
           GoRoute(
             path: recurringRoute,
-            builder: (context, state) =>
-                const RecurringScreen(title: UiStrings.recurringTitle),
+            builder: (context, state) => const RecurringScreen(),
           ),
         ],
       ),
       GoRoute(
         path: newTransactionRoute,
-        builder: (context, state) =>
-            const NewTransactionScreen(title: UiStrings.newTransaction),
+        builder: (context, state) => const NewTransactionScreen(),
       ),
     ],
   );

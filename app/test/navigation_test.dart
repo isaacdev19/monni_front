@@ -1,29 +1,32 @@
 import 'package:app/main.dart';
-import 'package:app/src/ui_strings.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:monni_budget/monni_budget.dart';
 import 'package:monni_home/monni_home.dart';
 import 'package:monni_recurring/monni_recurring.dart';
 import 'package:monni_transactions/monni_transactions.dart';
 
+/// The real Spanish strings, read from the ARB through the generated class.
+final _l10n = lookupAppLocalizations(const Locale('es'));
+
 /// Tab label, screen type, screen title and route, left to right.
-const _tabs = [
-  (UiStrings.home, HomeScreen, UiStrings.home, homeRoute),
+final _tabs = [
+  (_l10n.shellNavHome, HomeScreen, _l10n.homeScreenTitle, homeRoute),
   (
-    UiStrings.transactions,
+    _l10n.shellNavTransactions,
     TransactionsScreen,
-    UiStrings.transactions,
+    _l10n.transactionsScreenTitle,
     transactionsRoute,
   ),
-  (UiStrings.budget, BudgetScreen, UiStrings.budget, budgetRoute),
+  (_l10n.shellNavBudget, BudgetScreen, _l10n.budgetScreenTitle, budgetRoute),
   (
-    UiStrings.recurring,
+    _l10n.shellNavRecurring,
     RecurringScreen,
-    UiStrings.recurringTitle,
+    _l10n.recurringScreenTitle,
     recurringRoute,
   ),
 ];
@@ -84,7 +87,7 @@ void main() {
 
   testWidgets('"+" opens /transactions/new and back returns', (tester) async {
     await _pumpApp(tester);
-    await tester.tap(_tabLabel(UiStrings.budget));
+    await tester.tap(_tabLabel(_l10n.shellNavBudget));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(MonniAddButton));
@@ -92,7 +95,7 @@ void main() {
 
     expect(_location(tester), newTransactionRoute);
     expect(find.byType(NewTransactionScreen), findsOneWidget);
-    expect(find.text(UiStrings.newTransaction), findsOneWidget);
+    expect(find.text(_l10n.transactionsNewScreenTitle), findsOneWidget);
     expect(find.byType(MonniBottomNav), findsNothing);
 
     await tester.tap(find.byType(BackButton));
@@ -101,5 +104,23 @@ void main() {
     expect(_location(tester), budgetRoute);
     expect(find.byType(BudgetScreen), findsOneWidget);
     expect(_selectedIndex(tester), 2);
+  });
+
+  testWidgets('"+" is labelled from the ARB', (tester) async {
+    await _pumpApp(tester);
+
+    expect(
+      tester.widget<MonniBottomNav>(find.byType(MonniBottomNav)).addLabel,
+      _l10n.shellAddButtonLabel,
+    );
+    expect(find.bySemanticsLabel(_l10n.shellAddButtonLabel), findsOneWidget);
+  });
+
+  testWidgets('the app uses Spanish and the ARB title', (tester) async {
+    await _pumpApp(tester);
+
+    final context = tester.element(find.byType(HomeScreen));
+    expect(Localizations.localeOf(context), const Locale('es'));
+    expect(tester.widget<Title>(find.byType(Title)).title, _l10n.appTitle);
   });
 }

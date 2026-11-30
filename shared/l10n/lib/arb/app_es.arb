@@ -1,0 +1,47 @@
+{
+  "@@locale": "es",
+  "appTitle": "monni",
+  "@appTitle": {
+    "description": "App name shown by the OS task switcher. Brand name, lowercase."
+  },
+  "shellNavHome": "Inicio",
+  "@shellNavHome": {
+    "description": "Bottom nav label of the home tab."
+  },
+  "shellNavTransactions": "Movimientos",
+  "@shellNavTransactions": {
+    "description": "Bottom nav label of the transactions tab."
+  },
+  "shellNavBudget": "Presupuesto",
+  "@shellNavBudget": {
+    "description": "Bottom nav label of the budget tab."
+  },
+  "shellNavRecurring": "Fijos",
+  "@shellNavRecurring": {
+    "description": "Bottom nav label of the recurring items tab. Short form of recurringScreenTitle."
+  },
+  "shellAddButtonLabel": "Registrar",
+  "@shellAddButtonLabel": {
+    "description": "Accessibility label of the central + button that opens the register-transaction screen."
+  },
+  "homeScreenTitle": "Inicio",
+  "@homeScreenTitle": {
+    "description": "Title of the home screen."
+  },
+  "transactionsScreenTitle": "Movimientos",
+  "@transactionsScreenTitle": {
+    "description": "Title of the transactions list screen."
+  },
+  "transactionsNewScreenTitle": "Registrar movimiento",
+  "@transactionsNewScreenTitle": {
+    "description": "App bar title of the register-transaction screen."
+  },
+  "budgetScreenTitle": "Presupuesto",
+  "@budgetScreenTitle": {
+    "description": "Title of the budget screen."
+  },
+  "recurringScreenTitle": "Gastos fijos",
+  "@recurringScreenTitle": {
+    "description": "Title of the recurring items screen."
+  }
+}

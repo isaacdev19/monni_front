@@ -11,6 +11,7 @@ workspace:
   - shared/design_system/example
   - shared/infrastructure
   - shared/analytics
+  - shared/l10n
   - features/monni_categories
   - features/monni_transactions
   - features/monni_budget
@@ -58,5 +59,25 @@ melos:
           - test
         flutter: true
     gen:
+      description: Generate code (localizations). Run it after cloning.
+      # Add gen_build_runner here when the first package depends on
+      # build_runner (Drift). With no such package, melos prints a
+      # NoPackageFoundScriptException and its help text.
+      steps:
+        - gen_l10n
+    gen_l10n:
+      private: true
+      description: Run flutter gen-l10n in packages that have an l10n.yaml.
+      exec: flutter gen-l10n
+      packageFilters:
+        fileExists:
+          - l10n.yaml
+    gen_build_runner:
+      private: true
       description: Run build_runner in packages that depend on it.
-      run: dart run melos exec -c 1 --depends-on build_runner -- dart run build_runner build --delete-conflicting-outputs
+      exec:
+        command: dart run build_runner build --delete-conflicting-outputs
+        concurrency: 1
+      packageFilters:
+        dependsOn:
+          - build_runner

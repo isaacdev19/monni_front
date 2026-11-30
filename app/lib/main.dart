@@ -2,6 +2,7 @@ import 'package:app/src/router.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 
 void main() {
   MonniFonts.registerLicenses();
@@ -16,7 +17,10 @@ class MonniApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'monni',
+      onGenerateTitle: (context) => context.l10n.appTitle,
+      // Spanish is the only locale, whatever the device language.
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: MonniTheme.light(),
       routerConfig: ref.watch(routerProvider),
     );

@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:app/src/router.dart';
-import 'package:app/src/ui_strings.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:monni_transactions/monni_transactions.dart';
 
 /// Frame of the four tabs: the current tab screen over the bottom nav.
@@ -23,16 +23,20 @@ class MonniShell extends StatelessWidget {
     final index = shellTabs.indexWhere(
       (tab) => location == tab.route || location.startsWith('${tab.route}/'),
     );
+    final l10n = context.l10n;
     return Scaffold(
       // The "+" rises above the bar; the body shows behind that strip.
       extendBody: true,
       body: child,
       bottomNavigationBar: MonniBottomNav(
-        items: [for (final tab in shellTabs) tab.item],
+        items: [
+          for (final tab in shellTabs)
+            MonniBottomNavItem(label: tab.label(l10n), icon: tab.icon),
+        ],
         selectedIndex: index < 0 ? 0 : index,
         onItemSelected: (i) => context.go(shellTabs[i].route),
         onAddPressed: () => unawaited(context.push<void>(newTransactionRoute)),
-        addLabel: UiStrings.add,
+        addLabel: l10n.shellAddButtonLabel,
       ),
     );
   }
