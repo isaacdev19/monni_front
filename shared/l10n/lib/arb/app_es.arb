@@ -32,10 +32,6 @@
   "@transactionsScreenTitle": {
     "description": "Title of the transactions list screen."
   },
-  "transactionsNewScreenTitle": "Registrar movimiento",
-  "@transactionsNewScreenTitle": {
-    "description": "App bar title of the register-transaction screen."
-  },
   "budgetScreenTitle": "Presupuesto",
   "@budgetScreenTitle": {
     "description": "Title of the budget screen."
@@ -91,5 +87,125 @@
   "categoriesDefaultOtherIncome": "Otros ingresos",
   "@categoriesDefaultOtherIncome": {
     "description": "Name of a default income category created on first launch. Saved once as user data: changing this text later does not rename existing categories."
+  },
+  "transactionsNewSubtitle": "Nueva transacción",
+  "@transactionsNewSubtitle": {
+    "description": "Small text above the title of the register-transaction screen (Figma)."
+  },
+  "transactionsNewTitle": "Registrar",
+  "@transactionsNewTitle": {
+    "description": "Title of the register-transaction screen (Figma)."
+  },
+  "transactionsNewKindExpense": "Gasto",
+  "@transactionsNewKindExpense": {
+    "description": "Segment to register an expense."
+  },
+  "transactionsNewKindIncome": "Ingreso",
+  "@transactionsNewKindIncome": {
+    "description": "Segment to register an income."
+  },
+  "transactionsNewAmountLabel": "Monto",
+  "@transactionsNewAmountLabel": {
+    "description": "Label above the amount field."
+  },
+  "transactionsNewCurrencySymbol": "$",
+  "@transactionsNewCurrencySymbol": {
+    "description": "Currency symbol before the amount (Colombian peso)."
+  },
+  "transactionsNewCategoryLabel": "Categoría",
+  "@transactionsNewCategoryLabel": {
+    "description": "Label above the category options."
+  },
+  "transactionsNewSeeMore": "Ver más",
+  "@transactionsNewSeeMore": {
+    "description": "Link that opens the sheet with every category."
+  },
+  "transactionsNewFixedLabel": "Tipo de gasto",
+  "@transactionsNewFixedLabel": {
+    "description": "Label of the fixed/variable switch row. Only shown for expenses."
+  },
+  "transactionsNewFixedOff": "Variable",
+  "@transactionsNewFixedOff": {
+    "description": "Value of the fixed/variable row when the switch is off."
+  },
+  "transactionsNewFixedOn": "Fijo",
+  "@transactionsNewFixedOn": {
+    "description": "Value of the fixed/variable row when the switch is on."
+  },
+  "transactionsNewDateLabel": "Fecha",
+  "@transactionsNewDateLabel": {
+    "description": "Label of the date row."
+  },
+  "transactionsNewDateToday": "Hoy, {date}",
+  "@transactionsNewDateToday": {
+    "description": "Date row value when the date is today, e.g. 'Hoy, 4 de noviembre'.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMd"
+      }
+    }
+  },
+  "transactionsNewDateYesterday": "Ayer, {date}",
+  "@transactionsNewDateYesterday": {
+    "description": "Date row value when the date is yesterday.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMd"
+      }
+    }
+  },
+  "transactionsNewDateOther": "{date}",
+  "@transactionsNewDateOther": {
+    "description": "Date row value for another day of the current year, e.g. '2 de noviembre'.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMd"
+      }
+    }
+  },
+  "transactionsNewDateOtherYear": "{date}",
+  "@transactionsNewDateOtherYear": {
+    "description": "Date row value for a day of another year, e.g. '30 de diciembre de 2025'.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "transactionsNewNoteLabel": "Nota",
+  "@transactionsNewNoteLabel": {
+    "description": "Label of the optional note field."
+  },
+  "transactionsNewNoteHint": "¿Algo que quieras recordar?",
+  "@transactionsNewNoteHint": {
+    "description": "Placeholder of the note field."
+  },
+  "transactionsNewSave": "Guardar transacción",
+  "@transactionsNewSave": {
+    "description": "Button that saves the transaction."
+  },
+  "transactionsNewAllCategories": "Categorías",
+  "@transactionsNewAllCategories": {
+    "description": "Title of the sheet with every category of the selected kind."
+  },
+  "transactionsNewNoCategoriesExpense": "No tienes categorías de gasto.",
+  "@transactionsNewNoCategoriesExpense": {
+    "description": "Shown instead of the category options when there are no expense categories."
+  },
+  "transactionsNewNoCategoriesIncome": "No tienes categorías de ingreso.",
+  "@transactionsNewNoCategoriesIncome": {
+    "description": "Shown instead of the category options when there are no income categories."
+  },
+  "transactionsNewSaveError": "No se pudo guardar. Inténtalo de nuevo.",
+  "@transactionsNewSaveError": {
+    "description": "Snackbar when saving the transaction fails for an unexpected reason."
+  },
+  "transactionsNewCategoryUnavailable": "Esa categoría ya no está disponible. Elige otra.",
+  "@transactionsNewCategoryUnavailable": {
+    "description": "Snackbar when the chosen category was archived or deleted before saving."
   }
 }
