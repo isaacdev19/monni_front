@@ -40,9 +40,9 @@ void main() {
       (l10n.categoriesDefaultOtherExpenses, CategoryIcon.receipt),
     ]);
     expect(incomes.map((c) => (c.name, c.icon)), [
-      (l10n.categoriesDefaultSalary, CategoryIcon.arrowDown),
-      (l10n.categoriesDefaultFreelance, CategoryIcon.arrowDown),
-      (l10n.categoriesDefaultOtherIncome, CategoryIcon.arrowDown),
+      (l10n.categoriesDefaultSalary, CategoryIcon.banknote),
+      (l10n.categoriesDefaultFreelance, CategoryIcon.laptop),
+      (l10n.categoriesDefaultOtherIncome, CategoryIcon.wallet),
     ]);
     expect(expenses.map((c) => c.sortOrder), List.generate(9, (i) => i));
     expect(incomes.map((c) => c.sortOrder), [0, 1, 2]);

@@ -58,7 +58,16 @@ enum MonniIconGlyph {
   heart,
 
   /// `icon/book`.
-  book;
+  book,
+
+  /// `icon/banknote`.
+  banknote,
+
+  /// `icon/laptop`.
+  laptop,
+
+  /// `icon/wallet`.
+  wallet;
 
   /// Asset path inside the `design_system` package, in snake_case
   /// (`arrowUp` is `assets/icons/arrow_up.svg`).

@@ -63,17 +63,17 @@ final List<_DefaultCategory> _defaults = [
   ),
   (
     kind: EntryKind.income,
-    icon: CategoryIcon.arrowDown,
+    icon: CategoryIcon.banknote,
     name: (l) => l.categoriesDefaultSalary,
   ),
   (
     kind: EntryKind.income,
-    icon: CategoryIcon.arrowDown,
+    icon: CategoryIcon.laptop,
     name: (l) => l.categoriesDefaultFreelance,
   ),
   (
     kind: EntryKind.income,
-    icon: CategoryIcon.arrowDown,
+    icon: CategoryIcon.wallet,
     name: (l) => l.categoriesDefaultOtherIncome,
   ),
 ];

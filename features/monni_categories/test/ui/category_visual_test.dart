@@ -25,5 +25,8 @@ void main() {
     expect(CategoryIcon.house.tone, MonniCategoryTone.mint);
     expect(CategoryIcon.bolt.tone, MonniCategoryTone.yellow);
     expect(CategoryIcon.heart.tone, MonniCategoryTone.lilac);
+    expect(CategoryIcon.banknote.tone, MonniCategoryTone.green);
+    expect(CategoryIcon.laptop.tone, MonniCategoryTone.mint);
+    expect(CategoryIcon.wallet.tone, MonniCategoryTone.blue);
   });
 }

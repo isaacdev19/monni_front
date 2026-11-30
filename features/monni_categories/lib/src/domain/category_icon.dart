@@ -27,10 +27,20 @@ enum CategoryIcon {
   /// Open book.
   book,
 
+  /// Banknote, for salaries.
+  banknote,
+
+  /// Laptop, for freelance work.
+  laptop,
+
+  /// Wallet, for other incomes.
+  wallet,
+
   /// Receipt. Also the fallback for unknown keys.
   receipt,
 
-  /// Arrow pointing down, for incomes.
+  /// Arrow pointing down: the generic income icon. Default incomes used it
+  /// before banknote, laptop and wallet; it stays so those rows still load.
   arrowDown;
 
   /// The icon stored as [key], or [receipt] when the key is unknown (for

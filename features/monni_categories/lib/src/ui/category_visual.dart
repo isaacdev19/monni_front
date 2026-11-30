@@ -16,6 +16,9 @@ extension CategoryIconVisual on CategoryIcon {
     CategoryIcon.wifi => MonniIconGlyph.wifi,
     CategoryIcon.heart => MonniIconGlyph.heart,
     CategoryIcon.book => MonniIconGlyph.book,
+    CategoryIcon.banknote => MonniIconGlyph.banknote,
+    CategoryIcon.laptop => MonniIconGlyph.laptop,
+    CategoryIcon.wallet => MonniIconGlyph.wallet,
     CategoryIcon.receipt => MonniIconGlyph.receipt,
     CategoryIcon.arrowDown => MonniIconGlyph.arrowDown,
   };
@@ -30,6 +33,9 @@ extension CategoryIconVisual on CategoryIcon {
     CategoryIcon.wifi => MonniCategoryTone.blue,
     CategoryIcon.heart => MonniCategoryTone.lilac,
     CategoryIcon.book => MonniCategoryTone.green,
+    CategoryIcon.banknote => MonniCategoryTone.green,
+    CategoryIcon.laptop => MonniCategoryTone.mint,
+    CategoryIcon.wallet => MonniCategoryTone.blue,
     CategoryIcon.receipt => MonniCategoryTone.lilac,
     CategoryIcon.arrowDown => MonniCategoryTone.green,
   };
