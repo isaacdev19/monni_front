@@ -610,4 +610,67 @@ void main() {
       expect(summary.expenses, const Money(344900));
     });
   });
+
+  group('latest', () {
+    Future<List<String>> latestDates(int limit) async =>
+        (await repository.watchLatest(limit: limit).first)
+            .map((t) => t.date.toString())
+            .toList();
+
+    test('takes the newest across months and years, up to the limit', () async {
+      await repository.create(input(date: '2026-11-02'));
+      await repository.create(input(date: '2027-01-01'));
+      await repository.create(input(date: '2026-12-31'));
+      await repository.create(input(date: '2026-10-15'));
+      await repository.create(input(date: '2026-12-01'));
+
+      expect(await latestDates(4), [
+        '2027-01-01',
+        '2026-12-31',
+        '2026-12-01',
+        '2026-11-02',
+      ]);
+      expect(await latestDates(10), hasLength(5));
+    });
+
+    test('within a day, the most recently created first', () async {
+      final first = await repository.create(input(pesos: 1000));
+      final second = await repository.create(input(pesos: 2000));
+
+      final latest = await repository.watchLatest(limit: 4).first;
+
+      expect(latest.map((t) => t.id), [second.id, first.id]);
+    });
+
+    test('leaves deleted transactions out and fills with older ones', () async {
+      await repository.create(input(date: '2026-11-01'));
+      await repository.create(input(date: '2026-11-02'));
+      final gone = await repository.create(input(date: '2026-11-03'));
+      await repository.delete(gone.id);
+
+      expect(await latestDates(2), ['2026-11-02', '2026-11-01']);
+    });
+
+    test('nothing gives an empty list', () async {
+      expect(await repository.watchLatest(limit: 4).first, isEmpty);
+    });
+
+    test('the limit is greater than 0', () {
+      expect(() => repository.watchLatest(limit: 0), throwsArgumentError);
+    });
+
+    test('emits again after create and delete', () async {
+      final emissions = repository
+          .watchLatest(limit: 4)
+          .map((list) => list.length);
+      final expectation = expectLater(emissions, emitsInOrder([0, 1, 0]));
+
+      await pumpEventQueue();
+      final created = await repository.create(input());
+      await pumpEventQueue();
+      await repository.delete(created.id);
+
+      await expectation;
+    });
+  });
 }

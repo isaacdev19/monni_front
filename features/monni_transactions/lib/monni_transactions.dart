@@ -15,6 +15,7 @@ export 'src/domain/transaction_filter.dart';
 export 'src/domain/transaction_input.dart';
 export 'src/domain/transaction_repository.dart';
 export 'src/domain/watch_month_overview.dart';
+export 'src/ui/movements/latest_movements.dart';
 export 'src/ui/new_transaction/new_transaction_screen.dart';
 export 'src/ui/transactions_screen.dart';
 

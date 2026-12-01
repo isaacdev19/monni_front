@@ -1,4 +1,5 @@
 import 'package:app/src/categories/categories_providers.dart';
+import 'package:app/src/home/home_providers.dart';
 import 'package:app/src/monni_shell.dart';
 import 'package:app/src/transactions/transactions_providers.dart';
 import 'package:design_system/design_system.dart';
@@ -59,7 +60,17 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: homeRoute,
-            builder: (context, state) => const HomeScreen(),
+            builder: (context, state) => Consumer(
+              builder: (context, ref, _) => HomeScreen(
+                overview: ref.watch(watchMonthOverviewProvider),
+                onOpenRoute: context.go,
+                latestMovements: (header) => LatestMovements(
+                  transactions: ref.watch(transactionRepositoryProvider),
+                  categories: ref.watch(categoryRepositoryProvider),
+                  header: header,
+                ),
+              ),
+            ),
           ),
           GoRoute(
             path: transactionsRoute,

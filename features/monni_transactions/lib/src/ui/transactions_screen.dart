@@ -10,8 +10,9 @@ import 'package:monni_transactions/src/domain/month_summary.dart';
 import 'package:monni_transactions/src/domain/transaction.dart';
 import 'package:monni_transactions/src/domain/transaction_filter.dart';
 import 'package:monni_transactions/src/domain/transaction_repository.dart';
+import 'package:monni_transactions/src/ui/movements/category_index.dart';
 import 'package:monni_transactions/src/ui/movements/day_label.dart';
-import 'package:monni_transactions/src/ui/movements/movement_row_text.dart';
+import 'package:monni_transactions/src/ui/movements/movement_row.dart';
 
 /// «Movimientos»: the current month's movements grouped by day, with a
 /// kind filter and the month's balance (Figma frame 10:245 and the
@@ -50,14 +51,11 @@ class _TransactionsScreenState extends State<TransactionsScreen>
 
   List<DayGroup>? _groups;
   MonthSummary? _summary;
-  Map<String, Category> _expenseCategories = const {};
-  Map<String, Category> _incomeCategories = const {};
+  CategoryIndex? _categories;
   bool _failed = false;
 
   StreamSubscription<List<DayGroup>>? _groupsSubscription;
   StreamSubscription<MonthSummary>? _summarySubscription;
-  StreamSubscription<List<Category>>? _expenseSubscription;
-  StreamSubscription<List<Category>>? _incomeSubscription;
 
   YearMonth get _month => _today.yearMonth;
 
@@ -94,8 +92,7 @@ class _TransactionsScreenState extends State<TransactionsScreen>
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_groupsSubscription?.cancel());
     unawaited(_summarySubscription?.cancel());
-    unawaited(_expenseSubscription?.cancel());
-    unawaited(_incomeSubscription?.cancel());
+    _categories?.dispose();
     super.dispose();
   }
 
@@ -124,23 +121,12 @@ class _TransactionsScreenState extends State<TransactionsScreen>
   }
 
   void _listenToCategories() {
-    Map<String, Category> byId(List<Category> list) => {
-      for (final category in list) category.id: category,
-    };
-    unawaited(_expenseSubscription?.cancel());
-    unawaited(_incomeSubscription?.cancel());
-    _expenseSubscription = widget.categories
-        .watchCategories(EntryKind.expense, includeArchived: true)
-        .listen(
-          (list) => setState(() => _expenseCategories = byId(list)),
-          onError: _onError,
-        );
-    _incomeSubscription = widget.categories
-        .watchCategories(EntryKind.income, includeArchived: true)
-        .listen(
-          (list) => setState(() => _incomeCategories = byId(list)),
-          onError: _onError,
-        );
+    _categories?.dispose();
+    _categories = CategoryIndex(
+      widget.categories,
+      onChange: () => setState(() {}),
+      onError: _onError,
+    );
   }
 
   void _onError(Object error) => setState(() => _failed = true);
@@ -150,11 +136,6 @@ class _TransactionsScreenState extends State<TransactionsScreen>
     setState(() => _filter = filter);
     _listenToGroups();
   }
-
-  Category? _categoryOf(Transaction transaction) => switch (transaction.kind) {
-    EntryKind.expense => _expenseCategories,
-    EntryKind.income => _incomeCategories,
-  }[transaction.categoryId];
 
   @override
   Widget build(BuildContext context) {
@@ -320,23 +301,12 @@ class _TransactionsScreenState extends State<TransactionsScreen>
     );
   }
 
-  Widget _row(Transaction transaction, AppLocalizations l10n) {
-    final category = _categoryOf(transaction);
-    final text = movementRowText(transaction, category, l10n);
-    final icon = category?.icon ?? CategoryIcon.receipt;
-    final isIncome = transaction.kind == EntryKind.income;
-    return MonniMovementRow(
-      title: text.title,
-      subtitle: text.subtitle,
-      amount: _money.formatSigned(
-        isIncome ? transaction.amount : -transaction.amount,
-      ),
-      glyph: icon.glyph,
-      tone: icon.tone,
-      amountTone: isIncome ? MonniAmountTone.income : MonniAmountTone.expense,
-      spacing: MonniMovementRowSpacing.card,
-    );
-  }
+  Widget _row(Transaction transaction, AppLocalizations l10n) => movementRow(
+    transaction,
+    _categories?.of(transaction),
+    l10n,
+    spacing: MonniMovementRowSpacing.card,
+  );
 
   /// «noviembre 2026» → «Noviembre 2026».
   static String _capitalized(String text) =>

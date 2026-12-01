@@ -30,6 +30,11 @@ abstract interface class TransactionRepository {
     TransactionFilter filter = TransactionFilter.all,
   });
 
+  /// The [limit] most recent transactions of any month that are not
+  /// deleted: newest day first, then the most recently created. [limit] is
+  /// greater than 0.
+  Stream<List<Transaction>> watchLatest({required int limit});
+
   /// Income, expenses and available of the whole [month], without deleted
   /// ones. Never filtered by kind.
   Stream<MonthSummary> watchMonthSummary(YearMonth month);
