@@ -2,9 +2,11 @@ import 'package:core/core.dart';
 import 'package:drift/drift.dart';
 import 'package:infrastructure/infrastructure.dart';
 import 'package:monni_categories/monni_categories.dart';
+import 'package:monni_transactions/src/domain/day_group.dart';
 import 'package:monni_transactions/src/domain/month_summary.dart';
 import 'package:monni_transactions/src/domain/transaction.dart';
 import 'package:monni_transactions/src/domain/transaction_failure.dart';
+import 'package:monni_transactions/src/domain/transaction_filter.dart';
 import 'package:monni_transactions/src/domain/transaction_input.dart';
 import 'package:monni_transactions/src/domain/transaction_repository.dart';
 
@@ -28,17 +30,22 @@ final class DriftTransactionRepository implements TransactionRepository {
   $TransactionsTable get _transactions => _db.transactions;
 
   @override
-  Stream<List<Transaction>> watchMonth(YearMonth month) {
+  Stream<List<Transaction>> watchMonth(
+    YearMonth month, {
+    TransactionFilter filter = TransactionFilter.all,
+  }) {
     // Half-open range on the YYYY-MM-DD text: it uses the date index and
     // needs no "last day of the month".
     final from = month.firstDay.toString();
     final until = month.next.firstDay.toString();
+    final kind = filter.kind;
     final query = _db.select(_transactions)
       ..where(
         (t) =>
             t.deletedAt.isNull() &
             t.date.isBiggerOrEqualValue(from) &
-            t.date.isSmallerThanValue(until),
+            t.date.isSmallerThanValue(until) &
+            (kind == null ? const Constant(true) : t.kind.equalsValue(kind)),
       )
       ..orderBy([
         (t) => OrderingTerm.desc(t.date),
@@ -47,6 +54,12 @@ final class DriftTransactionRepository implements TransactionRepository {
       ]);
     return query.watch().map((rows) => rows.map(_toTransaction).toList());
   }
+
+  @override
+  Stream<List<DayGroup>> watchMonthByDay(
+    YearMonth month, {
+    TransactionFilter filter = TransactionFilter.all,
+  }) => watchMonth(month, filter: filter).map(DayGroup.groupByDay);
 
   @override
   Stream<MonthSummary> watchMonthSummary(YearMonth month) =>

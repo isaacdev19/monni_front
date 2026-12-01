@@ -406,4 +406,208 @@ void main() {
       expect(summary, MonthSummary.empty);
     });
   });
+
+  group('month by day and kind', () {
+    Future<List<DayGroup>> byDay(
+      String month, {
+      TransactionFilter filter = TransactionFilter.all,
+    }) => repository
+        .watchMonthByDay(YearMonth.parse(month), filter: filter)
+        .first;
+
+    List<(String, int)> datesAndNets(List<DayGroup> groups) => [
+      for (final g in groups) (g.date.toString(), g.net.pesos),
+    ];
+
+    Future<void> seedNovember() async {
+      // Nov 30: income 3.800.000, expenses 185.400 and 52.700.
+      await repository.create(
+        input(kind: EntryKind.income, pesos: 3800000, date: '2026-11-30'),
+      );
+      await repository.create(input(pesos: 185400, date: '2026-11-30'));
+      await repository.create(input(pesos: 52700, date: '2026-11-30'));
+      // Nov 29: expenses 68.200 and 38.600.
+      await repository.create(input(pesos: 68200, date: '2026-11-29'));
+      await repository.create(input(pesos: 38600, date: '2026-11-29'));
+      // Nov 2: an income only.
+      await repository.create(
+        input(kind: EntryKind.income, pesos: 200000, date: '2026-11-02'),
+      );
+    }
+
+    test('watchMonth filters by kind: all, expenses, incomes', () async {
+      await seedNovember();
+      final month = YearMonth(2026, 11);
+
+      Future<List<EntryKind>> kinds(TransactionFilter filter) async =>
+          (await repository.watchMonth(month, filter: filter).first)
+              .map((t) => t.kind)
+              .toList();
+
+      expect(await kinds(TransactionFilter.all), hasLength(6));
+      expect(
+        await kinds(TransactionFilter.expenses),
+        everyElement(EntryKind.expense),
+      );
+      expect(await kinds(TransactionFilter.expenses), hasLength(4));
+      expect(
+        await kinds(TransactionFilter.incomes),
+        everyElement(EntryKind.income),
+      );
+      expect(await kinds(TransactionFilter.incomes), hasLength(2));
+    });
+
+    test('watchMonthByDay groups the month and nets each day', () async {
+      await seedNovember();
+
+      final groups = await byDay('2026-11');
+
+      expect(datesAndNets(groups), [
+        ('2026-11-30', 3561900),
+        ('2026-11-29', -106800),
+        ('2026-11-02', 200000),
+      ]);
+      // Within a day, the most recently created first.
+      expect(groups.first.transactions.map((t) => t.amount.pesos), [
+        52700,
+        185400,
+        3800000,
+      ]);
+    });
+
+    test(
+      'watchMonthByDay with the expenses filter nets only expenses',
+      () async {
+        await seedNovember();
+
+        expect(
+          datesAndNets(
+            await byDay('2026-11', filter: TransactionFilter.expenses),
+          ),
+          [('2026-11-30', -238100), ('2026-11-29', -106800)],
+        );
+      },
+    );
+
+    test('watchMonthByDay with the incomes filter nets only incomes', () async {
+      await seedNovember();
+
+      expect(
+        datesAndNets(await byDay('2026-11', filter: TransactionFilter.incomes)),
+        [('2026-11-30', 3800000), ('2026-11-02', 200000)],
+      );
+    });
+
+    test('December 2026 includes the 31st and not January 1; January 2027 '
+        'the other way round', () async {
+      await repository.create(input(pesos: 1000, date: '2026-12-31'));
+      await repository.create(input(pesos: 2000, date: '2027-01-01'));
+
+      expect(datesAndNets(await byDay('2026-12')), [('2026-12-31', -1000)]);
+      expect(datesAndNets(await byDay('2027-01')), [('2027-01-01', -2000)]);
+    });
+
+    test('February 2028 (leap) includes the 29th; February 2026 ends on the '
+        '28th and leaves out March 1', () async {
+      await repository.create(input(pesos: 1000, date: '2028-02-29'));
+      await repository.create(input(pesos: 2000, date: '2028-03-01'));
+      await repository.create(input(pesos: 3000, date: '2026-02-28'));
+      await repository.create(input(pesos: 4000, date: '2026-03-01'));
+
+      expect(datesAndNets(await byDay('2028-02')), [('2028-02-29', -1000)]);
+      expect(datesAndNets(await byDay('2026-02')), [('2026-02-28', -3000)]);
+    });
+
+    test(
+      'soft-deleted transactions are excluded from groups and day totals',
+      () async {
+        await repository.create(input(pesos: 10000, date: '2026-11-30'));
+        final gone = await repository.create(
+          input(pesos: 999999, date: '2026-11-30'),
+        );
+        final onlyOne = await repository.create(
+          input(pesos: 5000, date: '2026-11-29'),
+        );
+        await repository.delete(gone.id);
+        await repository.delete(onlyOne.id);
+
+        final groups = await byDay('2026-11');
+
+        expect(datesAndNets(groups), [('2026-11-30', -10000)]);
+        expect(groups.single.transactions, hasLength(1));
+      },
+    );
+
+    test('a day without transactions does not appear', () async {
+      await repository.create(input(date: '2026-11-30'));
+      await repository.create(input(date: '2026-11-28'));
+
+      expect((await byDay('2026-11')).map((g) => g.date.toString()), [
+        '2026-11-30',
+        '2026-11-28',
+      ]);
+    });
+
+    test('watchMonthByDay emits again after create and delete', () async {
+      final emissions = repository
+          .watchMonthByDay(YearMonth(2026, 11))
+          .map(datesAndNets);
+      final expectation = expectLater(
+        emissions,
+        emitsInOrder([
+          <(String, int)>[],
+          [('2026-11-30', -45000)],
+          <(String, int)>[],
+        ]),
+      );
+
+      await pumpEventQueue();
+      final created = await repository.create(input(date: '2026-11-30'));
+      await pumpEventQueue();
+      await repository.delete(created.id);
+
+      await expectation;
+    });
+
+    test('a day whose incomes and expenses cancel out keeps its group with '
+        'net zero', () async {
+      await repository.create(input(pesos: 89900, date: '2026-11-03'));
+      await repository.create(
+        input(kind: EntryKind.income, pesos: 89900, date: '2026-11-03'),
+      );
+
+      final groups = await byDay('2026-11');
+
+      expect(groups.single.net, Money.zero);
+      expect(groups.single.transactions, hasLength(2));
+    });
+
+    test('a filter that empties the month gives no groups while the month '
+        'itself still has transactions', () async {
+      await repository.create(input(pesos: 52700, date: '2026-11-30'));
+      final month = YearMonth(2026, 11);
+
+      expect(
+        await byDay('2026-11', filter: TransactionFilter.incomes),
+        isEmpty,
+      );
+      // The screen tells "filter empty" from "month empty" with these.
+      expect(await byDay('2026-11'), hasLength(1));
+      expect(
+        await repository.watchMonthSummary(month).first,
+        isNot(MonthSummary.empty),
+      );
+    });
+
+    test('watchMonthSummary ignores the filter', () async {
+      await seedNovember();
+
+      final summary = await repository
+          .watchMonthSummary(YearMonth(2026, 11))
+          .first;
+
+      expect(summary.income, const Money(4000000));
+      expect(summary.expenses, const Money(344900));
+    });
+  });
 }
