@@ -41,6 +41,28 @@ void main() {
     });
   });
 
+  group('MoneyFormat.formatNumber', () {
+    const format = MoneyFormat();
+
+    test('groups thousands with dots and has no symbol', () {
+      expect(format.formatNumber(Money.zero), '0');
+      expect(format.formatNumber(const Money(7)), '7');
+      expect(format.formatNumber(const Money(1344400)), '1.344.400');
+      expect(
+        format.formatNumber(const Money(Money.maxPesos)),
+        '999.999.999.999.999',
+      );
+      expect(format.formatNumber(const Money(-34500)), '-34.500');
+    });
+
+    test('round trips through parse', () {
+      for (final pesos in [0, 1, 999, 1000, 1344400, 999999999999]) {
+        final text = format.formatNumber(Money(pesos));
+        expect(format.parse(text), MoneyParsed(Money(pesos)), reason: text);
+      }
+    });
+  });
+
   group('MoneyFormat.parse accepts', () {
     final cases = <String, int>{
       '1.344.400': 1344400,

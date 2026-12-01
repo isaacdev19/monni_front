@@ -9,7 +9,7 @@ export 'src/domain/transaction.dart';
 export 'src/domain/transaction_failure.dart';
 export 'src/domain/transaction_input.dart';
 export 'src/domain/transaction_repository.dart';
-export 'src/ui/new_transaction_screen.dart';
+export 'src/ui/new_transaction/new_transaction_screen.dart';
 export 'src/ui/transactions_screen.dart';
 
 /// Route of the transactions tab.

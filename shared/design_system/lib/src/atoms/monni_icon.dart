@@ -19,10 +19,65 @@ enum MonniIconGlyph {
   calendar,
 
   /// `icon/plus`.
-  plus;
+  plus,
 
-  /// Asset path inside the `design_system` package.
-  String get assetPath => 'assets/icons/$name.svg';
+  /// `icon/arrow-up`.
+  arrowUp,
+
+  /// `icon/arrow-down`.
+  arrowDown,
+
+  /// `icon/chevron`.
+  chevron,
+
+  /// `icon/check`.
+  check,
+
+  /// `icon/x`.
+  x,
+
+  /// `icon/cart`.
+  cart,
+
+  /// `icon/coffee`.
+  coffee,
+
+  /// `icon/car`.
+  car,
+
+  /// `icon/house`.
+  house,
+
+  /// `icon/bolt`.
+  bolt,
+
+  /// `icon/wifi`.
+  wifi,
+
+  /// `icon/heart`.
+  heart,
+
+  /// `icon/book`.
+  book,
+
+  /// `icon/banknote`.
+  banknote,
+
+  /// `icon/laptop`.
+  laptop,
+
+  /// `icon/wallet`.
+  wallet;
+
+  /// Asset path inside the `design_system` package, in snake_case
+  /// (`arrowUp` is `assets/icons/arrow_up.svg`).
+  String get assetPath {
+    final file = name.replaceAllMapped(
+      RegExp('[A-Z]'),
+      (m) => '_${m[0]!.toLowerCase()}',
+    );
+    return 'assets/icons/$file.svg';
+  }
 }
 
 /// A monni icon, tinted with [color].

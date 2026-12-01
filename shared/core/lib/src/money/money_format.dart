@@ -21,6 +21,13 @@ final class MoneyFormat {
     customPattern: '¤$_nonBreakingSpace#,##0;-¤$_nonBreakingSpace#,##0',
   );
 
+  static final NumberFormat _plainFormat = NumberFormat.currency(
+    locale: 'es_CO',
+    symbol: '',
+    decimalDigits: 0,
+    customPattern: '#,##0;-#,##0',
+  );
+
   static final RegExp _spaces = RegExp('[\\s$_nonBreakingSpace]');
   static final RegExp _digitsAndDots = RegExp(r'^[0-9.]+$');
   static final RegExp _groupedDigits = RegExp(r'^[0-9]{1,3}(\.[0-9]{3})+$');
@@ -28,6 +35,10 @@ final class MoneyFormat {
 
   /// Formats [money] as `$ 1.344.400`.
   String format(Money money) => _numberFormat.format(money.pesos);
+
+  /// Formats [money] without the symbol, as `1.344.400`, for screens that
+  /// show the `$` apart (the amount field).
+  String formatNumber(Money money) => _plainFormat.format(money.pesos);
 
   /// Parses what the user typed into an amount of pesos.
   ///

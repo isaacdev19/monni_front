@@ -1,5 +1,11 @@
 import 'package:app/main.dart';
+import 'package:app/src/bootstrap.dart';
+import 'package:app/src/database/database_provider.dart';
+import 'package:app/src/transactions/transactions_providers.dart';
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,8 +37,37 @@ final _tabs = [
   ),
 ];
 
-Future<void> _pumpApp(WidgetTester tester) async {
-  await tester.pumpWidget(const ProviderScope(child: MonniApp()));
+/// The app on an in-memory database with the default categories.
+Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
+  tester.view
+    ..physicalSize = const Size(390, 1100)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final container = (await tester.runAsync(
+    () => bootstrap(
+      overrides: [
+        databaseExecutorProvider.overrideWithValue(
+          // Closing streams right away leaves no Drift timer behind when a
+          // test ends with a screen still open.
+          DatabaseConnection(
+            NativeDatabase.memory(),
+            closeStreamsSynchronously: true,
+          ),
+        ),
+      ],
+    ),
+  ))!;
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(container: container, child: const MonniApp()),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+/// Presses the system back button (Android) or swipes back (iOS).
+Future<void> _systemBack(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
   await tester.pumpAndSettle();
 }
 
@@ -85,7 +120,8 @@ void main() {
     }
   });
 
-  testWidgets('"+" opens /transactions/new and back returns', (tester) async {
+  testWidgets('"+" opens /transactions/new over the tab, with the bar '
+      'marking Movimientos, and back returns', (tester) async {
     await _pumpApp(tester);
     await tester.tap(_tabLabel(_l10n.shellNavBudget));
     await tester.pumpAndSettle();
@@ -95,15 +131,78 @@ void main() {
 
     expect(_location(tester), newTransactionRoute);
     expect(find.byType(NewTransactionScreen), findsOneWidget);
-    expect(find.text(_l10n.transactionsNewScreenTitle), findsOneWidget);
-    expect(find.byType(MonniBottomNav), findsNothing);
+    expect(find.text(_l10n.transactionsNewTitle), findsOneWidget);
+    expect(find.byType(MonniBottomNav), findsOneWidget);
+    expect(_selectedIndex(tester), 1);
+    expect(find.byType(BackButton), findsNothing);
 
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
+    await _systemBack(tester);
 
     expect(_location(tester), budgetRoute);
     expect(find.byType(BudgetScreen), findsOneWidget);
     expect(_selectedIndex(tester), 2);
+  });
+
+  testWidgets('"+" on /transactions/new does not stack another form', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    await tester.tap(_tabLabel(_l10n.shellNavBudget));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(MonniAddButton));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(MonniAddButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(NewTransactionScreen), findsOneWidget);
+
+    await _systemBack(tester);
+    expect(_location(tester), budgetRoute);
+  });
+
+  testWidgets('the Ver más sheet opens above the bottom nav', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.byType(MonniAddButton));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(_l10n.transactionsNewSeeMore));
+    await tester.pumpAndSettle();
+
+    final sheet = tester.element(find.byType(MonniBottomSheet));
+    final shell = tester.element(find.byType(MonniBottomNav));
+    expect(Navigator.of(sheet), same(Navigator.of(shell, rootNavigator: true)));
+  });
+
+  testWidgets('saving returns to the tab where "+" was pressed', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+    await tester.tap(_tabLabel(_l10n.shellNavRecurring));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(MonniAddButton));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(MonniAmountInput),
+        matching: find.byType(TextField),
+      ),
+      '45000',
+    );
+    await tester.tap(find.widgetWithText(MonniCategoryOption, 'Mercado'));
+    await tester.pump();
+    await tester.tap(find.byType(MonniPrimaryButton));
+    await tester.pumpAndSettle();
+
+    expect(_location(tester), recurringRoute);
+    expect(_selectedIndex(tester), 3);
+    final saved = (await tester.runAsync(
+      () => container
+          .read(transactionRepositoryProvider)
+          .watchMonth(YearMonth.of(LocalDate.today()))
+          .first,
+    ))!;
+    expect(saved.single.amount, const Money(45000));
   });
 
   testWidgets('"+" is labelled from the ARB', (tester) async {
