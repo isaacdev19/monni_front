@@ -1,4 +1,5 @@
 import 'package:app/src/categories/categories_providers.dart';
+import 'package:app/src/clock/clock_providers.dart';
 import 'package:app/src/database/database_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:monni_transactions/monni_transactions.dart';
@@ -11,5 +12,6 @@ final Provider<TransactionRepository> transactionRepositoryProvider =
       (ref) => DriftTransactionRepository(
         ref.watch(databaseProvider),
         categories: ref.watch(categoryRepositoryProvider),
+        now: ref.watch(nowProvider),
       ),
     );

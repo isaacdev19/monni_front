@@ -1,4 +1,5 @@
 import 'package:app/src/categories/categories_providers.dart';
+import 'package:app/src/clock/clock_providers.dart';
 import 'package:app/src/home/home_providers.dart';
 import 'package:app/src/monni_shell.dart';
 import 'package:app/src/transactions/transactions_providers.dart';
@@ -68,7 +69,9 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
                   transactions: ref.watch(transactionRepositoryProvider),
                   categories: ref.watch(categoryRepositoryProvider),
                   header: header,
+                  today: ref.watch(todayProvider),
                 ),
+                today: ref.watch(todayProvider),
               ),
             ),
           ),
@@ -78,6 +81,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
               builder: (context, ref, _) => TransactionsScreen(
                 transactions: ref.watch(transactionRepositoryProvider),
                 categories: ref.watch(categoryRepositoryProvider),
+                today: ref.watch(todayProvider),
               ),
             ),
           ),
@@ -96,6 +100,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
                 transactions: ref.watch(transactionRepositoryProvider),
                 categories: ref.watch(categoryRepositoryProvider),
                 onSaved: () => _closeNewTransaction(context),
+                today: ref.watch(todayProvider),
               ),
             ),
           ),
