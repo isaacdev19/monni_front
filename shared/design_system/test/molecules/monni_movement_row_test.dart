@@ -1,5 +1,6 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/pump.dart';
@@ -101,7 +102,7 @@ void main() {
       tester,
       title: 'Un nombre de movimiento demasiado largo para la fila',
       amount: r'− $ 12.345.678',
-      width: 260,
+      width: 340,
     );
 
     expect(tester.takeException(), isNull);
@@ -109,7 +110,34 @@ void main() {
       tester.widget<Text>(find.textContaining('Un nombre')).overflow,
       TextOverflow.ellipsis,
     );
-    expect(tester.widget<Text>(find.text(r'− $ 12.345.678')).overflow, isNull);
+    // The amount is never cut: it shrinks instead, not below 11 px.
+    final amount = find.text(r'− $ 12.345.678');
+    expect(
+      tester.renderObject<RenderParagraph>(amount).didExceedMaxLines,
+      isFalse,
+    );
+    expect(
+      tester.widget<Text>(amount).style!.fontSize,
+      greaterThanOrEqualTo(11),
+    );
+  });
+
+  testWidgets('an amount wider than its share shrinks instead of being cut', (
+    tester,
+  ) async {
+    // The test font draws every glyph as a square, so this is far wider
+    // than on a phone.
+    await _pump(tester, amount: r'+ $ 1.234.567.890', width: 320);
+
+    expect(tester.takeException(), isNull);
+    final amount = find.text(r'+ $ 1.234.567.890');
+    final size = tester.widget<Text>(amount).style!.fontSize!;
+    expect(size, lessThan(MonniTypography.amountRow.fontSize!));
+    expect(size, greaterThanOrEqualTo(11));
+    expect(
+      tester.renderObject<RenderParagraph>(amount).didExceedMaxLines,
+      isFalse,
+    );
   });
 
   testWidgets('calls onTap and reads as one button', (tester) async {

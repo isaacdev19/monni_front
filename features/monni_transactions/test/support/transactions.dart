@@ -9,6 +9,7 @@ Transaction transaction({
   String? id,
   LocalDate? date,
   DateTime? createdAt,
+  String? note,
 }) {
   final created = createdAt ?? DateTime.utc(2026, 11, 30);
   return Transaction(
@@ -17,7 +18,7 @@ Transaction transaction({
     amount: Money(pesos),
     categoryId: 'category',
     date: date ?? LocalDate(2026, 11, 30),
-    note: null,
+    note: note,
     isFixed: false,
     recurringItemId: null,
     createdAt: created,
