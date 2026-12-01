@@ -1,6 +1,7 @@
 import 'package:design_system/src/atoms/monni_category_tile.dart';
 import 'package:design_system/src/atoms/monni_icon.dart';
 import 'package:design_system/src/foundations/monni_colors.dart';
+import 'package:design_system/src/foundations/monni_fitted_text.dart';
 import 'package:design_system/src/foundations/monni_typography.dart';
 import 'package:flutter/widgets.dart';
 
@@ -63,10 +64,31 @@ class MonniMovementRow extends StatelessWidget {
   /// Called on tap. Null makes the row static.
   final VoidCallback? onTap;
 
+  /// Largest share of the row width the amount can take.
+  static const double maxAmountShare = 0.6;
+
   @override
   Widget build(BuildContext context) {
+    final row = LayoutBuilder(
+      builder: (context, constraints) => _row(context, constraints.maxWidth),
+    );
+    return MergeSemantics(
+      child: onTap == null
+          ? row
+          : Semantics(
+              button: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap,
+                child: row,
+              ),
+            ),
+    );
+  }
+
+  Widget _row(BuildContext context, double rowWidth) {
     final colors = MonniColors.of(context);
-    final row = Padding(
+    return Padding(
       padding: EdgeInsets.symmetric(
         vertical: switch (spacing) {
           MonniMovementRowSpacing.list => 10,
@@ -103,29 +125,23 @@ class MonniMovementRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 11),
-          Text(
-            amount,
-            style: MonniTypography.amountRow.copyWith(
-              color: switch (amountTone) {
-                MonniAmountTone.income => colors.brand.green,
-                MonniAmountTone.expense => colors.text.primary,
-              },
+          // At most [maxAmountShare] of the row; a longer amount (or a
+          // large font) shrinks it, never below 11 px.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: rowWidth * maxAmountShare),
+            child: MonniFittedText(
+              amount,
+              textAlign: TextAlign.end,
+              style: MonniTypography.amountRow.copyWith(
+                color: switch (amountTone) {
+                  MonniAmountTone.income => colors.brand.green,
+                  MonniAmountTone.expense => colors.text.primary,
+                },
+              ),
             ),
           ),
         ],
       ),
-    );
-    return MergeSemantics(
-      child: onTap == null
-          ? row
-          : Semantics(
-              button: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onTap,
-                child: row,
-              ),
-            ),
     );
   }
 }

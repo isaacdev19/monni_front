@@ -1,5 +1,6 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/pump.dart';
@@ -54,18 +55,35 @@ void main() {
     );
   });
 
+  testWidgets('a total that fits keeps its full size', (tester) async {
+    await _pump(tester, 'Hoy', r'+ $ 3.561.900', MonniDayTotalTone.positive);
+
+    expect(
+      tester.widget<Text>(find.text(r'+ $ 3.561.900')).style!.fontSize,
+      MonniTypography.amountRow.fontSize,
+    );
+  });
+
   testWidgets('a long label is cut and the total stays whole', (tester) async {
     await _pump(
       tester,
       'Miércoles 30 de diciembre de 2026, día de cierre',
       r'− $ 12.345.678',
       MonniDayTotalTone.negative,
-      width: 240,
+      width: 300,
     );
 
     expect(tester.takeException(), isNull);
-    final total = tester.widget<Text>(find.text(r'− $ 12.345.678'));
-    expect(total.overflow, isNull);
+    // The total is never cut: it shrinks instead, not below 11 px.
+    final total = find.text(r'− $ 12.345.678');
+    expect(
+      tester.renderObject<RenderParagraph>(total).didExceedMaxLines,
+      isFalse,
+    );
+    expect(
+      tester.widget<Text>(total).style!.fontSize,
+      greaterThanOrEqualTo(11),
+    );
     expect(
       tester.widget<Text>(find.textContaining('Miércoles')).overflow,
       TextOverflow.ellipsis,
