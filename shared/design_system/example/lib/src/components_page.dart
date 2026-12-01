@@ -206,6 +206,344 @@ class ComponentsPage extends StatelessWidget {
             ),
           ),
         ),
+        const _Padded(SectionTitle('MonniBrandMark')),
+        const _Padded(
+          Row(
+            children: [
+              MonniBrandMark(name: 'monni'),
+              SizedBox(width: 24),
+              MonniBrandMark(name: 'monni', showName: false),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniSectionTitle')),
+        _Padded(
+          Column(
+            children: [
+              MonniSectionTitle(
+                title: 'Últimos movimientos',
+                actionLabel: 'Ver todos',
+                onAction: () {},
+              ),
+              const MonniSectionTitle(title: 'Sin acción'),
+              MonniSectionTitle(
+                title: 'Un título de sección demasiado largo para la fila',
+                actionLabel: 'Ver todos',
+                onAction: () {},
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniFilterChip')),
+        _Padded(
+          Wrap(
+            spacing: 7,
+            runSpacing: 8,
+            children: [
+              MonniFilterChip(label: 'Inactivo', selected: false, onTap: () {}),
+              MonniFilterChip(label: 'Todos', selected: true, onTap: () {}),
+              MonniFilterChip(
+                label: 'Gastos',
+                selected: true,
+                tone: MonniFilterChipTone.expense,
+                onTap: () {},
+              ),
+              MonniFilterChip(
+                label: 'Ingresos',
+                selected: true,
+                tone: MonniFilterChipTone.income,
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniPageHeader')),
+        const _Padded(
+          Column(
+            children: [
+              MonniPageHeader(overline: 'Nuevo movimiento', title: 'Registrar'),
+              MonniPageHeader(
+                overline: 'Noviembre 2026',
+                title: 'Movimientos',
+                trailingLabel: 'Balance del mes',
+                trailingValue: r'$ 2.455.600',
+              ),
+              MonniPageHeader(
+                overline: 'Noviembre 2026',
+                title: 'Movimientos',
+                trailingLabel: 'Balance del mes',
+                trailingValue: r'−$ 245.600',
+                trailingTone: MonniValueTone.negative,
+              ),
+              MonniPageHeader(
+                overline: 'Noviembre 2026',
+                title: 'Movimientos',
+                trailingLabel: 'Balance del mes',
+                trailingValue: r'$ 999.999.999.999',
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniDayHeader')),
+        const _Padded(
+          Column(
+            children: [
+              MonniDayHeader(
+                label: 'Hoy',
+                total: r'+ $ 3.561.900',
+                tone: MonniDayTotalTone.positive,
+              ),
+              MonniDayHeader(
+                label: 'Ayer',
+                total: r'− $ 106.800',
+                tone: MonniDayTotalTone.negative,
+              ),
+              MonniDayHeader(
+                label: 'Miércoles 30 de diciembre de 2026, día de cierre',
+                total: r'− $ 12.345.678',
+                tone: MonniDayTotalTone.negative,
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniInlineHint')),
+        const _Padded(
+          MonniInlineHint(
+            before: 'Usa el botón ',
+            highlight: 'Registrar',
+            after: ' para agregar un movimiento.',
+          ),
+        ),
+        const _Padded(SectionTitle('MonniDeltaPill')),
+        _Padded(
+          ColoredBox(
+            color: c.brand.greenCard,
+            child: const Padding(
+              padding: EdgeInsets.all(12),
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  MonniDeltaPill(
+                    label: '8,4%',
+                    direction: MonniDeltaDirection.up,
+                  ),
+                  MonniDeltaPill(
+                    label: '5,2%',
+                    direction: MonniDeltaDirection.down,
+                  ),
+                  MonniDeltaPill(
+                    label: '0%',
+                    direction: MonniDeltaDirection.flat,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const _Padded(SectionTitle('MonniStatTile')),
+        const _Padded(
+          Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: MonniStatTile(
+                      label: 'Ingresos',
+                      value: r'$ 3.800.000',
+                      tone: MonniStatTone.income,
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: MonniStatTile(
+                      label: 'Gastos',
+                      value: r'$ 1.344.400',
+                      tone: MonniStatTone.expense,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: MonniStatTile(
+                      label: 'Ingresos',
+                      value: r'$ 12.345.678',
+                      tone: MonniStatTone.income,
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: MonniStatTile(
+                      label: 'Gastos',
+                      value: r'$ 999.999.999.999',
+                      tone: MonniStatTone.expense,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniMovementRow')),
+        _Padded(
+          Column(
+            children: [
+              const MonniMovementRow(
+                title: 'Mercado',
+                subtitle: 'Alimentación · Hoy',
+                amount: r'− $ 185.400',
+                glyph: MonniIconGlyph.cart,
+                tone: MonniCategoryTone.green,
+                amountTone: MonniAmountTone.expense,
+              ),
+              const MonniMovementRow(
+                title: 'Nómina',
+                subtitle: 'Ingreso · Hoy',
+                amount: r'+ $ 3.800.000',
+                glyph: MonniIconGlyph.banknote,
+                tone: MonniCategoryTone.green,
+                amountTone: MonniAmountTone.income,
+              ),
+              MonniMovementRow(
+                title: 'Card spacing, tappable',
+                subtitle: 'Comida',
+                amount: r'− $ 18.200',
+                glyph: MonniIconGlyph.coffee,
+                tone: MonniCategoryTone.coral,
+                amountTone: MonniAmountTone.expense,
+                spacing: MonniMovementRowSpacing.card,
+                onTap: () {},
+              ),
+              const MonniMovementRow(
+                title: 'Un nombre de movimiento demasiado largo para la fila',
+                subtitle: 'Transporte · 2 de noviembre',
+                amount: r'− $ 12.345.678',
+                glyph: MonniIconGlyph.car,
+                tone: MonniCategoryTone.blue,
+                amountTone: MonniAmountTone.expense,
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniSummaryCard')),
+        const _Padded(
+          Column(
+            children: [
+              MonniSummaryCard(
+                label: 'Disponible del mes',
+                amount: r'$ 2.455.600',
+                deltaLabel: '8,4%',
+                deltaCaption: 'vs. mes anterior',
+              ),
+              SizedBox(height: 16),
+              MonniSummaryCard(
+                label: 'Disponible del mes',
+                amount: r'$ 2.455.600',
+                deltaLabel: '5,2%',
+                deltaDirection: MonniDeltaDirection.down,
+                deltaCaption: 'vs. mes anterior',
+              ),
+              SizedBox(height: 16),
+              MonniSummaryCard(
+                label: 'Disponible del mes',
+                amount: r'$ 2.455.600',
+                deltaCaption: 'Aún no hay un mes anterior para comparar',
+              ),
+              SizedBox(height: 16),
+              MonniSummaryCard(
+                label: 'Disponible del mes',
+                amount: r'- $ 320.000',
+                tone: MonniSummaryTone.negative,
+                deltaLabel: '31%',
+                deltaDirection: MonniDeltaDirection.down,
+                deltaCaption: 'vs. mes anterior',
+              ),
+              SizedBox(height: 16),
+              MonniSummaryCard(
+                label: 'Disponible del mes',
+                amount: r'$ 12.345.678',
+                deltaLabel: '8,4%',
+                deltaCaption: 'vs. mes anterior',
+              ),
+              SizedBox(height: 16),
+              MonniSummaryCard(
+                label: 'Disponible del mes · monto extremo',
+                amount: r'$ 999.999.999.999',
+                deltaLabel: '0%',
+                deltaDirection: MonniDeltaDirection.flat,
+                deltaCaption: 'vs. mes anterior',
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniListCard')),
+        const _Padded(
+          Column(
+            children: [
+              MonniDayHeader(
+                label: 'Hoy',
+                total: r'+ $ 3.561.900',
+                tone: MonniDayTotalTone.positive,
+              ),
+              MonniListCard(
+                rows: [
+                  MonniMovementRow(
+                    title: 'Mercado',
+                    subtitle: 'Alimentación',
+                    amount: r'− $ 185.400',
+                    glyph: MonniIconGlyph.cart,
+                    tone: MonniCategoryTone.green,
+                    amountTone: MonniAmountTone.expense,
+                    spacing: MonniMovementRowSpacing.card,
+                  ),
+                  MonniMovementRow(
+                    title: 'Nómina',
+                    subtitle: 'Ingreso',
+                    amount: r'+ $ 3.800.000',
+                    glyph: MonniIconGlyph.banknote,
+                    tone: MonniCategoryTone.green,
+                    amountTone: MonniAmountTone.income,
+                    spacing: MonniMovementRowSpacing.card,
+                  ),
+                  MonniMovementRow(
+                    title: 'Café & pan',
+                    subtitle: 'Comida',
+                    amount: r'− $ 18.200',
+                    glyph: MonniIconGlyph.coffee,
+                    tone: MonniCategoryTone.coral,
+                    amountTone: MonniAmountTone.expense,
+                    spacing: MonniMovementRowSpacing.card,
+                  ),
+                  MonniMovementRow(
+                    title: 'Transporte',
+                    subtitle: 'Movilidad',
+                    amount: r'− $ 34.500',
+                    glyph: MonniIconGlyph.car,
+                    tone: MonniCategoryTone.blue,
+                    amountTone: MonniAmountTone.expense,
+                    spacing: MonniMovementRowSpacing.card,
+                  ),
+                ],
+              ),
+              SizedBox(height: 22),
+              MonniListCard(
+                rows: [
+                  MonniMovementRow(
+                    title: 'Una sola fila',
+                    subtitle: 'Salud',
+                    amount: r'− $ 68.200',
+                    glyph: MonniIconGlyph.heart,
+                    tone: MonniCategoryTone.lilac,
+                    amountTone: MonniAmountTone.expense,
+                    spacing: MonniMovementRowSpacing.card,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
         const _Padded(SectionTitle('MonniBottomNav')),
         _Padded(
           Text(

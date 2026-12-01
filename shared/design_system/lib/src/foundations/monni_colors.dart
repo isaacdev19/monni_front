@@ -18,6 +18,7 @@ final class MonniColors extends ThemeExtension<MonniColors> {
     required this.status,
     required this.tone,
     required this.chart,
+    required this.overlay,
   });
 
   /// The light theme (Figma mode "Claro").
@@ -85,6 +86,12 @@ final class MonniColors extends ThemeExtension<MonniColors> {
       ),
     ),
     chart: MonniChartColors(onGreen: MonniPalette.chartOnGreen),
+    overlay: MonniOverlayColors(
+      onBrandTextMuted: MonniPalette.overlayOnBrandTextMuted,
+      onBrandFill: MonniPalette.overlayOnBrandFill,
+      onBrandOrb: MonniPalette.overlayOnBrandOrb,
+      onSoftIconWell: MonniPalette.overlayOnSoftIconWell,
+    ),
   );
 
   /// The [MonniColors] of the closest [Theme].
@@ -117,6 +124,9 @@ final class MonniColors extends ThemeExtension<MonniColors> {
   /// Chart colors.
   final MonniChartColors chart;
 
+  /// Translucent whites over brand and soft fills.
+  final MonniOverlayColors overlay;
+
   @override
   MonniColors copyWith({
     MonniTextColors? text,
@@ -126,6 +136,7 @@ final class MonniColors extends ThemeExtension<MonniColors> {
     MonniStatusColors? status,
     MonniToneColors? tone,
     MonniChartColors? chart,
+    MonniOverlayColors? overlay,
   }) => MonniColors(
     text: text ?? this.text,
     bg: bg ?? this.bg,
@@ -134,6 +145,7 @@ final class MonniColors extends ThemeExtension<MonniColors> {
     status: status ?? this.status,
     tone: tone ?? this.tone,
     chart: chart ?? this.chart,
+    overlay: overlay ?? this.overlay,
   );
 
   @override
@@ -147,6 +159,7 @@ final class MonniColors extends ThemeExtension<MonniColors> {
       status: status.lerp(other.status, t),
       tone: tone.lerp(other.tone, t),
       chart: chart.lerp(other.chart, t),
+      overlay: overlay.lerp(other.overlay, t),
     );
   }
 
@@ -159,10 +172,12 @@ final class MonniColors extends ThemeExtension<MonniColors> {
       other.brand == brand &&
       other.status == status &&
       other.tone == tone &&
-      other.chart == chart;
+      other.chart == chart &&
+      other.overlay == overlay;
 
   @override
-  int get hashCode => Object.hash(text, bg, border, brand, status, tone, chart);
+  int get hashCode =>
+      Object.hash(text, bg, border, brand, status, tone, chart, overlay);
 }
 
 /// Text and icon colors.
@@ -687,4 +702,62 @@ final class MonniChartColors {
 
   @override
   int get hashCode => onGreen.hashCode;
+}
+
+/// Translucent whites painted over brand and soft fills.
+@immutable
+final class MonniOverlayColors {
+  /// Creates the overlay colors.
+  const MonniOverlayColors({
+    required this.onBrandTextMuted,
+    required this.onBrandFill,
+    required this.onBrandOrb,
+    required this.onSoftIconWell,
+  });
+
+  /// Secondary text on green cards (white at 85 %, 5.3:1 on green card).
+  final Color onBrandTextMuted;
+
+  /// Pill fill on green cards (white at 14 %).
+  final Color onBrandFill;
+
+  /// Decorative circles on green cards (white at 6 %).
+  final Color onBrandOrb;
+
+  /// Icon well on soft fills such as brand/green-soft (white at 55 %).
+  final Color onSoftIconWell;
+
+  /// Returns a copy with the given colors replaced.
+  MonniOverlayColors copyWith({
+    Color? onBrandTextMuted,
+    Color? onBrandFill,
+    Color? onBrandOrb,
+    Color? onSoftIconWell,
+  }) => MonniOverlayColors(
+    onBrandTextMuted: onBrandTextMuted ?? this.onBrandTextMuted,
+    onBrandFill: onBrandFill ?? this.onBrandFill,
+    onBrandOrb: onBrandOrb ?? this.onBrandOrb,
+    onSoftIconWell: onSoftIconWell ?? this.onSoftIconWell,
+  );
+
+  /// Interpolates every color towards [other].
+  MonniOverlayColors lerp(MonniOverlayColors other, double t) =>
+      MonniOverlayColors(
+        onBrandTextMuted: _lerp(onBrandTextMuted, other.onBrandTextMuted, t),
+        onBrandFill: _lerp(onBrandFill, other.onBrandFill, t),
+        onBrandOrb: _lerp(onBrandOrb, other.onBrandOrb, t),
+        onSoftIconWell: _lerp(onSoftIconWell, other.onSoftIconWell, t),
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is MonniOverlayColors &&
+      other.onBrandTextMuted == onBrandTextMuted &&
+      other.onBrandFill == onBrandFill &&
+      other.onBrandOrb == onBrandOrb &&
+      other.onSoftIconWell == onSoftIconWell;
+
+  @override
+  int get hashCode =>
+      Object.hash(onBrandTextMuted, onBrandFill, onBrandOrb, onSoftIconWell);
 }

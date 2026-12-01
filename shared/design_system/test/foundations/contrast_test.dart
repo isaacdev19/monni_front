@@ -61,6 +61,36 @@ void main() {
         colors.brand.green,
         colors.brand.greenSoft,
       ),
+      // Overlays are translucent: blend them over what they sit on.
+      'overlay/on-brand-text-muted on brand/green-card': (
+        Color.alphaBlend(
+          colors.overlay.onBrandTextMuted,
+          colors.brand.greenCard,
+        ),
+        colors.brand.greenCard,
+      ),
+      'text/inverse on overlay/on-brand-fill (delta pill)': (
+        colors.text.inverse,
+        Color.alphaBlend(colors.overlay.onBrandFill, colors.brand.greenCard),
+      ),
+      'text/inverse on brand/green-card': (
+        colors.text.inverse,
+        colors.brand.greenCard,
+      ),
+      'text/secondary on brand/green-soft': (
+        colors.text.secondary,
+        colors.brand.greenSoft,
+      ),
+      'text/secondary on brand/coral-soft': (
+        colors.text.secondary,
+        colors.brand.coralSoft,
+      ),
+      'brand/green on bg/surface': (colors.brand.green, colors.bg.surface),
+      // Negative available amount on the summary card.
+      'brand/coral-soft on brand/green-card': (
+        colors.brand.coralSoft,
+        colors.brand.greenCard,
+      ),
     };
 
     for (final MapEntry(key: name, value: (text, background))
