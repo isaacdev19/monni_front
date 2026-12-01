@@ -7,8 +7,10 @@ import '../support/pump.dart';
 Future<void> _pump(
   WidgetTester tester, {
   String amount = r'$ 2.455.600',
+  MonniSummaryTone tone = MonniSummaryTone.positive,
   String? deltaLabel = '8,4%',
   MonniDeltaDirection direction = MonniDeltaDirection.up,
+  String? caption = 'vs. mes anterior',
 }) => pumpThemed(
   tester,
   SizedBox(
@@ -16,9 +18,10 @@ Future<void> _pump(
     child: MonniSummaryCard(
       label: 'Disponible del mes',
       amount: amount,
+      tone: tone,
       deltaLabel: deltaLabel,
       deltaDirection: direction,
-      deltaCaption: 'vs. mes anterior',
+      deltaCaption: caption,
     ),
   ),
 );
@@ -70,13 +73,30 @@ void main() {
     );
   });
 
-  testWidgets('without a previous month there is no variation row', (
+  testWidgets('without a previous month the caption shows alone', (
     tester,
   ) async {
-    await _pump(tester, deltaLabel: null);
+    await _pump(
+      tester,
+      deltaLabel: null,
+      caption: 'Aún no hay un mes anterior para comparar',
+    );
 
     expect(find.byType(MonniDeltaPill), findsNothing);
-    expect(find.text('vs. mes anterior'), findsNothing);
+    final caption = tester.widget<Text>(
+      find.text('Aún no hay un mes anterior para comparar'),
+    );
+    expect(caption.style!.color, colors.overlay.onBrandTextMuted);
+    expect(caption.style!.fontSize, greaterThanOrEqualTo(11));
+  });
+
+  testWidgets('without pill and caption there is no variation row', (
+    tester,
+  ) async {
+    await _pump(tester, deltaLabel: null, caption: null);
+
+    expect(find.byType(MonniDeltaPill), findsNothing);
+    expect(find.byType(Row), findsNothing);
   });
 
   testWidgets('fills the width with or without the variation row', (
@@ -107,14 +127,24 @@ void main() {
     }
   });
 
-  testWidgets('a negative available keeps the green card', (tester) async {
+  testWidgets('a negative available: coral amount on the green card', (
+    tester,
+  ) async {
     await _pump(
       tester,
-      amount: r'−$ 245.600',
+      amount: r'- $ 320.000',
+      tone: MonniSummaryTone.negative,
       direction: MonniDeltaDirection.down,
     );
 
-    expect(find.text(r'−$ 245.600'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text(r'- $ 320.000')).style!.color,
+      colors.brand.coralSoft,
+    );
+    expect(
+      tester.widget<Text>(find.text('Disponible del mes')).style!.color,
+      colors.overlay.onBrandTextMuted,
+    );
     final card = tester.widget<Container>(
       find
           .descendant(
@@ -124,6 +154,15 @@ void main() {
           .first,
     );
     expect((card.decoration! as BoxDecoration).color, colors.brand.greenCard);
+  });
+
+  testWidgets('a positive available keeps the amount white', (tester) async {
+    await _pump(tester);
+
+    expect(
+      tester.widget<Text>(find.text(r'$ 2.455.600')).style!.color,
+      colors.text.inverse,
+    );
   });
 
   testWidgets('a long amount shrinks, not below 22 px', (tester) async {

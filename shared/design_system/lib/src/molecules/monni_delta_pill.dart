@@ -8,7 +8,8 @@ enum MonniDeltaDirection {
   /// It went up: arrow up (Figma).
   up,
 
-  /// It went down: arrow down.
+  /// It went down: arrow down, on coral (Figma "Baja frente al mes
+  /// anterior").
   down,
 
   /// It did not change: no arrow.
@@ -18,8 +19,8 @@ enum MonniDeltaDirection {
 /// Small pill with the change of a value on a green card: "↑ 8,4%"
 /// (Figma "Pill").
 ///
-/// The arrow carries the direction; the colors stay the same for every
-/// direction so the text keeps its contrast on green.
+/// Up and flat are white on a translucent fill; down is
+/// `status/danger-text` on `brand/coral-soft`.
 class MonniDeltaPill extends StatelessWidget {
   /// Creates the pill.
   const MonniDeltaPill({
@@ -46,28 +47,33 @@ class MonniDeltaPill extends StatelessWidget {
       MonniDeltaDirection.down => MonniIconGlyph.arrowDown,
       MonniDeltaDirection.flat => null,
     };
+    final (fill, ink) = switch (direction) {
+      MonniDeltaDirection.down => (
+        colors.brand.coralSoft,
+        colors.status.dangerText,
+      ),
+      MonniDeltaDirection.up || MonniDeltaDirection.flat => (
+        colors.overlay.onBrandFill,
+        colors.text.inverse,
+      ),
+    };
     return Semantics(
       label: semanticLabel ?? label,
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
-          color: colors.overlay.onBrandFill,
+          color: fill,
           borderRadius: BorderRadius.circular(999),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (glyph != null) ...[
-              MonniIcon(glyph, size: 12, color: colors.text.inverse),
+              MonniIcon(glyph, size: 12, color: ink),
               const SizedBox(width: 2),
             ],
-            Text(
-              label,
-              style: MonniTypography.labelSm.copyWith(
-                color: colors.text.inverse,
-              ),
-            ),
+            Text(label, style: MonniTypography.labelSm.copyWith(color: ink)),
           ],
         ),
       ),

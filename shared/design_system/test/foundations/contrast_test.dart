@@ -86,6 +86,11 @@ void main() {
         colors.brand.coralSoft,
       ),
       'brand/green on bg/surface': (colors.brand.green, colors.bg.surface),
+      // Negative available amount on the summary card.
+      'brand/coral-soft on brand/green-card': (
+        colors.brand.coralSoft,
+        colors.brand.greenCard,
+      ),
     };
 
     for (final MapEntry(key: name, value: (text, background))

@@ -20,11 +20,21 @@ Future<void> _pump(WidgetTester tester, MonniDeltaDirection direction) =>
 void main() {
   const colors = MonniColors.light;
 
-  for (final (direction, glyph) in [
-    (MonniDeltaDirection.up, MonniIconGlyph.arrowUp),
-    (MonniDeltaDirection.down, MonniIconGlyph.arrowDown),
+  for (final (direction, glyph, fill, ink) in [
+    (
+      MonniDeltaDirection.up,
+      MonniIconGlyph.arrowUp,
+      colors.overlay.onBrandFill,
+      colors.text.inverse,
+    ),
+    (
+      MonniDeltaDirection.down,
+      MonniIconGlyph.arrowDown,
+      colors.brand.coralSoft,
+      colors.status.dangerText,
+    ),
   ]) {
-    testWidgets('${direction.name}: arrow ${glyph.name}, same colors', (
+    testWidgets('${direction.name}: arrow ${glyph.name} and its colors', (
       tester,
     ) async {
       await _pump(tester, direction);
@@ -32,7 +42,7 @@ void main() {
       final icon = tester.widget<MonniIcon>(find.byType(MonniIcon));
       expect(icon.glyph, glyph);
       expect(icon.size, 12);
-      expect(icon.color, colors.text.inverse);
+      expect(icon.color, ink);
       final pill = tester.widget<Container>(
         find.descendant(
           of: find.byType(MonniDeltaPill),
@@ -40,19 +50,22 @@ void main() {
         ),
       );
       final decoration = pill.decoration! as BoxDecoration;
-      expect(decoration.color, colors.overlay.onBrandFill);
+      expect(decoration.color, fill);
       expect(decoration.borderRadius, BorderRadius.circular(999));
       final label = tester.widget<Text>(find.text('8,4%'));
-      expect(label.style!.color, colors.text.inverse);
+      expect(label.style!.color, ink);
       expect(label.style!.fontSize, greaterThanOrEqualTo(11));
     });
   }
 
-  testWidgets('flat: no arrow', (tester) async {
+  testWidgets('flat: no arrow, white on the translucent fill', (tester) async {
     await _pump(tester, MonniDeltaDirection.flat);
 
     expect(find.byType(MonniIcon), findsNothing);
-    expect(find.text('8,4%'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('8,4%')).style!.color,
+      colors.text.inverse,
+    );
   });
 
   testWidgets('screen readers get the semantic label', (tester) async {

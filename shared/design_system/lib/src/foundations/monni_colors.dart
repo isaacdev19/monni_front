@@ -715,7 +715,7 @@ final class MonniOverlayColors {
     required this.onSoftIconWell,
   });
 
-  /// Secondary text on green cards (white at 80 %, 4.9:1 on green card).
+  /// Secondary text on green cards (white at 85 %, 5.3:1 on green card).
   final Color onBrandTextMuted;
 
   /// Pill fill on green cards (white at 14 %).
