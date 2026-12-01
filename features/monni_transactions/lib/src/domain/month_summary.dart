@@ -38,6 +38,10 @@ final class MonthSummary {
   /// spent more than it earned.
   Money get available => income - expenses;
 
+  /// Whether the month has any transaction that is not deleted. Amounts
+  /// are always above zero, so only a month without them equals [empty].
+  bool get hasTransactions => this != empty;
+
   @override
   bool operator ==(Object other) =>
       other is MonthSummary &&
