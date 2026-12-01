@@ -206,6 +206,114 @@ class ComponentsPage extends StatelessWidget {
             ),
           ),
         ),
+        const _Padded(SectionTitle('MonniBrandMark')),
+        const _Padded(
+          Row(
+            children: [
+              MonniBrandMark(name: 'monni'),
+              SizedBox(width: 24),
+              MonniBrandMark(name: 'monni', showName: false),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniSectionTitle')),
+        _Padded(
+          Column(
+            children: [
+              MonniSectionTitle(
+                title: 'Últimos movimientos',
+                actionLabel: 'Ver todos',
+                onAction: () {},
+              ),
+              const MonniSectionTitle(title: 'Sin acción'),
+              MonniSectionTitle(
+                title: 'Un título de sección demasiado largo para la fila',
+                actionLabel: 'Ver todos',
+                onAction: () {},
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniFilterChip')),
+        _Padded(
+          Wrap(
+            spacing: 7,
+            runSpacing: 8,
+            children: [
+              MonniFilterChip(label: 'Inactivo', selected: false, onTap: () {}),
+              MonniFilterChip(label: 'Todos', selected: true, onTap: () {}),
+              MonniFilterChip(
+                label: 'Gastos',
+                selected: true,
+                tone: MonniFilterChipTone.expense,
+                onTap: () {},
+              ),
+              MonniFilterChip(
+                label: 'Ingresos',
+                selected: true,
+                tone: MonniFilterChipTone.income,
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniPageHeader')),
+        const _Padded(
+          Column(
+            children: [
+              MonniPageHeader(overline: 'Nuevo movimiento', title: 'Registrar'),
+              MonniPageHeader(
+                overline: 'Noviembre 2026',
+                title: 'Movimientos',
+                trailingLabel: 'Balance del mes',
+                trailingValue: r'$ 2.455.600',
+              ),
+              MonniPageHeader(
+                overline: 'Noviembre 2026',
+                title: 'Movimientos',
+                trailingLabel: 'Balance del mes',
+                trailingValue: r'−$ 245.600',
+                trailingTone: MonniValueTone.negative,
+              ),
+              MonniPageHeader(
+                overline: 'Noviembre 2026',
+                title: 'Movimientos',
+                trailingLabel: 'Balance del mes',
+                trailingValue: r'$ 999.999.999.999',
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniDayHeader')),
+        const _Padded(
+          Column(
+            children: [
+              MonniDayHeader(
+                label: 'Hoy',
+                total: r'+ $ 3.561.900',
+                tone: MonniDayTotalTone.positive,
+              ),
+              MonniDayHeader(
+                label: 'Ayer',
+                total: r'− $ 106.800',
+                tone: MonniDayTotalTone.negative,
+              ),
+              MonniDayHeader(
+                label: 'Miércoles 30 de diciembre de 2026, día de cierre',
+                total: r'− $ 12.345.678',
+                tone: MonniDayTotalTone.negative,
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniInlineHint')),
+        const _Padded(
+          MonniInlineHint(
+            before: 'Usa el botón ',
+            highlight: 'Registrar',
+            after: ' para agregar un movimiento.',
+          ),
+        ),
         const _Padded(SectionTitle('MonniBottomNav')),
         _Padded(
           Text(
