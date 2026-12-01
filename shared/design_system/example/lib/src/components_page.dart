@@ -314,6 +314,119 @@ class ComponentsPage extends StatelessWidget {
             after: ' para agregar un movimiento.',
           ),
         ),
+        const _Padded(SectionTitle('MonniDeltaPill')),
+        _Padded(
+          ColoredBox(
+            color: c.brand.greenCard,
+            child: const Padding(
+              padding: EdgeInsets.all(12),
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  MonniDeltaPill(
+                    label: '8,4%',
+                    direction: MonniDeltaDirection.up,
+                  ),
+                  MonniDeltaPill(
+                    label: '3,1%',
+                    direction: MonniDeltaDirection.down,
+                  ),
+                  MonniDeltaPill(
+                    label: '0%',
+                    direction: MonniDeltaDirection.flat,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const _Padded(SectionTitle('MonniStatTile')),
+        const _Padded(
+          Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: MonniStatTile(
+                      label: 'Ingresos',
+                      value: r'$ 3.800.000',
+                      tone: MonniStatTone.income,
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: MonniStatTile(
+                      label: 'Gastos',
+                      value: r'$ 1.344.400',
+                      tone: MonniStatTone.expense,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: MonniStatTile(
+                      label: 'Ingresos',
+                      value: r'$ 12.345.678',
+                      tone: MonniStatTone.income,
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: MonniStatTile(
+                      label: 'Gastos',
+                      value: r'$ 999.999.999.999',
+                      tone: MonniStatTone.expense,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniMovementRow')),
+        _Padded(
+          Column(
+            children: [
+              const MonniMovementRow(
+                title: 'Mercado',
+                subtitle: 'Alimentación · Hoy',
+                amount: r'− $ 185.400',
+                glyph: MonniIconGlyph.cart,
+                tone: MonniCategoryTone.green,
+                amountTone: MonniAmountTone.expense,
+              ),
+              const MonniMovementRow(
+                title: 'Nómina',
+                subtitle: 'Ingreso · Hoy',
+                amount: r'+ $ 3.800.000',
+                glyph: MonniIconGlyph.banknote,
+                tone: MonniCategoryTone.green,
+                amountTone: MonniAmountTone.income,
+              ),
+              MonniMovementRow(
+                title: 'Card spacing, tappable',
+                subtitle: 'Comida',
+                amount: r'− $ 18.200',
+                glyph: MonniIconGlyph.coffee,
+                tone: MonniCategoryTone.coral,
+                amountTone: MonniAmountTone.expense,
+                spacing: MonniMovementRowSpacing.card,
+                onTap: () {},
+              ),
+              const MonniMovementRow(
+                title: 'Un nombre de movimiento demasiado largo para la fila',
+                subtitle: 'Transporte · 2 de noviembre',
+                amount: r'− $ 12.345.678',
+                glyph: MonniIconGlyph.car,
+                tone: MonniCategoryTone.blue,
+                amountTone: MonniAmountTone.expense,
+              ),
+            ],
+          ),
+        ),
         const _Padded(SectionTitle('MonniBottomNav')),
         _Padded(
           Text(

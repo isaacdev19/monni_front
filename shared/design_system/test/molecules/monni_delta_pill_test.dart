@@ -1,0 +1,66 @@
+import 'package:design_system/design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/pump.dart';
+
+Future<void> _pump(WidgetTester tester, MonniDeltaDirection direction) =>
+    pumpThemed(
+      tester,
+      ColoredBox(
+        color: MonniColors.light.brand.greenCard,
+        child: MonniDeltaPill(
+          label: '8,4%',
+          direction: direction,
+          semanticLabel: 'Sube 8,4 %',
+        ),
+      ),
+    );
+
+void main() {
+  const colors = MonniColors.light;
+
+  for (final (direction, glyph) in [
+    (MonniDeltaDirection.up, MonniIconGlyph.arrowUp),
+    (MonniDeltaDirection.down, MonniIconGlyph.arrowDown),
+  ]) {
+    testWidgets('${direction.name}: arrow ${glyph.name}, same colors', (
+      tester,
+    ) async {
+      await _pump(tester, direction);
+
+      final icon = tester.widget<MonniIcon>(find.byType(MonniIcon));
+      expect(icon.glyph, glyph);
+      expect(icon.size, 12);
+      expect(icon.color, colors.text.inverse);
+      final pill = tester.widget<Container>(
+        find.descendant(
+          of: find.byType(MonniDeltaPill),
+          matching: find.byType(Container),
+        ),
+      );
+      final decoration = pill.decoration! as BoxDecoration;
+      expect(decoration.color, colors.overlay.onBrandFill);
+      expect(decoration.borderRadius, BorderRadius.circular(999));
+      final label = tester.widget<Text>(find.text('8,4%'));
+      expect(label.style!.color, colors.text.inverse);
+      expect(label.style!.fontSize, greaterThanOrEqualTo(11));
+    });
+  }
+
+  testWidgets('flat: no arrow', (tester) async {
+    await _pump(tester, MonniDeltaDirection.flat);
+
+    expect(find.byType(MonniIcon), findsNothing);
+    expect(find.text('8,4%'), findsOneWidget);
+  });
+
+  testWidgets('screen readers get the semantic label', (tester) async {
+    await _pump(tester, MonniDeltaDirection.up);
+
+    expect(
+      tester.getSemantics(find.byType(MonniDeltaPill)),
+      isSemantics(label: 'Sube 8,4 %'),
+    );
+  });
+}
