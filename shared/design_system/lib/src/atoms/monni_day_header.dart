@@ -9,6 +9,10 @@ enum MonniDayTotalTone {
 
   /// More expenses than income: `text/secondary`.
   negative,
+
+  /// Incomes and expenses cancel out, shown as "$ 0" with no sign:
+  /// `text/secondary`.
+  zero,
 }
 
 /// Heading of a day in a list of movements, with the day's total on the
@@ -58,7 +62,8 @@ class MonniDayHeader extends StatelessWidget {
             style: MonniTypography.amountRow.copyWith(
               color: switch (tone) {
                 MonniDayTotalTone.positive => colors.brand.green,
-                MonniDayTotalTone.negative => colors.text.secondary,
+                MonniDayTotalTone.negative ||
+                MonniDayTotalTone.zero => colors.text.secondary,
               },
             ),
           ),

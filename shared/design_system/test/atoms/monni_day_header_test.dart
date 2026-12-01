@@ -45,6 +45,15 @@ void main() {
     );
   });
 
+  testWidgets(r'net-zero day: gray "$ 0" with no sign', (tester) async {
+    await _pump(tester, '3 de noviembre', r'$ 0', MonniDayTotalTone.zero);
+
+    expect(
+      tester.widget<Text>(find.text(r'$ 0')).style!.color,
+      colors.text.secondary,
+    );
+  });
+
   testWidgets('a long label is cut and the total stays whole', (tester) async {
     await _pump(
       tester,

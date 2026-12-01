@@ -6,6 +6,38 @@ const nbsp = '\u00A0';
 
 void main() {
   const format = MoneyFormat();
+  const minus = '−';
+
+  group('MoneyFormat.formatSigned', () {
+    test('positive amounts get a plus sign', () {
+      expect(
+        format.formatSigned(const Money(3561900)),
+        '+$nbsp\$${nbsp}3.561.900',
+      );
+    });
+
+    test('negative amounts get a minus sign (U+2212), not a hyphen', () {
+      expect(
+        format.formatSigned(const Money(-106800)),
+        '$minus$nbsp\$${nbsp}106.800',
+      );
+    });
+
+    test('zero has no sign', () {
+      expect(format.formatSigned(Money.zero), '\$${nbsp}0');
+    });
+
+    test('the largest amounts keep every digit', () {
+      expect(
+        format.formatSigned(const Money(-Money.maxPesos)),
+        '$minus$nbsp\$${nbsp}999.999.999.999.999',
+      );
+      expect(
+        format.formatSigned(const Money(Money.maxPesos)),
+        '+$nbsp\$${nbsp}999.999.999.999.999',
+      );
+    });
+  });
 
   group('MoneyFormat.format', () {
     test('formats the reference amount as "\$ 1.344.400"', () {

@@ -61,6 +61,7 @@ void main() {
   for (final (tone, color) in [
     (MonniValueTone.negative, colors.status.dangerText),
     (MonniValueTone.neutral, colors.text.primary),
+    (MonniValueTone.zero, colors.text.secondary),
   ]) {
     testWidgets('${tone.name} value color', (tester) async {
       await _pump(tester, value: r'−$ 120.000', tone: tone);
