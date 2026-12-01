@@ -427,6 +427,114 @@ class ComponentsPage extends StatelessWidget {
             ],
           ),
         ),
+        const _Padded(SectionTitle('MonniSummaryCard')),
+        const _Padded(
+          Column(
+            children: [
+              MonniSummaryCard(
+                label: 'Disponible del mes',
+                amount: r'$ 2.455.600',
+                deltaLabel: '8,4%',
+                deltaCaption: 'vs. mes anterior',
+              ),
+              SizedBox(height: 16),
+              MonniSummaryCard(
+                label: 'Disponible del mes',
+                amount: r'$ 1.980.000',
+                deltaLabel: '3,1%',
+                deltaDirection: MonniDeltaDirection.down,
+                deltaCaption: 'vs. mes anterior',
+              ),
+              SizedBox(height: 16),
+              MonniSummaryCard(
+                label: 'Disponible del mes · sin mes anterior',
+                amount: r'$ 2.455.600',
+              ),
+              SizedBox(height: 16),
+              MonniSummaryCard(
+                label: 'Disponible del mes · negativo',
+                amount: r'−$ 245.600',
+                deltaLabel: '112%',
+                deltaDirection: MonniDeltaDirection.down,
+                deltaCaption: 'vs. mes anterior',
+              ),
+              SizedBox(height: 16),
+              MonniSummaryCard(
+                label: 'Disponible del mes · monto largo',
+                amount: r'$ 999.999.999.999',
+                deltaLabel: '0%',
+                deltaDirection: MonniDeltaDirection.flat,
+                deltaCaption: 'vs. mes anterior',
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniListCard')),
+        const _Padded(
+          Column(
+            children: [
+              MonniDayHeader(
+                label: 'Hoy',
+                total: r'+ $ 3.561.900',
+                tone: MonniDayTotalTone.positive,
+              ),
+              MonniListCard(
+                rows: [
+                  MonniMovementRow(
+                    title: 'Mercado',
+                    subtitle: 'Alimentación',
+                    amount: r'− $ 185.400',
+                    glyph: MonniIconGlyph.cart,
+                    tone: MonniCategoryTone.green,
+                    amountTone: MonniAmountTone.expense,
+                    spacing: MonniMovementRowSpacing.card,
+                  ),
+                  MonniMovementRow(
+                    title: 'Nómina',
+                    subtitle: 'Ingreso',
+                    amount: r'+ $ 3.800.000',
+                    glyph: MonniIconGlyph.banknote,
+                    tone: MonniCategoryTone.green,
+                    amountTone: MonniAmountTone.income,
+                    spacing: MonniMovementRowSpacing.card,
+                  ),
+                  MonniMovementRow(
+                    title: 'Café & pan',
+                    subtitle: 'Comida',
+                    amount: r'− $ 18.200',
+                    glyph: MonniIconGlyph.coffee,
+                    tone: MonniCategoryTone.coral,
+                    amountTone: MonniAmountTone.expense,
+                    spacing: MonniMovementRowSpacing.card,
+                  ),
+                  MonniMovementRow(
+                    title: 'Transporte',
+                    subtitle: 'Movilidad',
+                    amount: r'− $ 34.500',
+                    glyph: MonniIconGlyph.car,
+                    tone: MonniCategoryTone.blue,
+                    amountTone: MonniAmountTone.expense,
+                    spacing: MonniMovementRowSpacing.card,
+                  ),
+                ],
+              ),
+              SizedBox(height: 22),
+              MonniListCard(
+                rows: [
+                  MonniMovementRow(
+                    title: 'Una sola fila',
+                    subtitle: 'Salud',
+                    amount: r'− $ 68.200',
+                    glyph: MonniIconGlyph.heart,
+                    tone: MonniCategoryTone.lilac,
+                    amountTone: MonniAmountTone.expense,
+                    spacing: MonniMovementRowSpacing.card,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
         const _Padded(SectionTitle('MonniBottomNav')),
         _Padded(
           Text(
