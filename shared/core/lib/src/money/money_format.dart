@@ -13,6 +13,8 @@ final class MoneyFormat {
   static const String _symbol = r'$';
   static const String _nonBreakingSpace = '\u00A0';
   static const int _maxDigits = 15;
+  static const String _plus = '+';
+  static const String _minus = '\u2212';
 
   static final NumberFormat _numberFormat = NumberFormat.currency(
     locale: 'es_CO',
@@ -35,6 +37,18 @@ final class MoneyFormat {
 
   /// Formats [money] as `$ 1.344.400`.
   String format(Money money) => _numberFormat.format(money.pesos);
+
+  /// Formats [money] with its sign in front, as `+ $ 3.561.900` or
+  /// `− $ 106.800` (U+2212 MINUS SIGN). Zero has no sign: `$ 0`.
+  ///
+  /// The sign is followed by a non-breaking space, like the symbol, so the
+  /// amount never wraps.
+  String formatSigned(Money money) {
+    if (money.isZero) return format(money);
+    final sign = money.isNegative ? _minus : _plus;
+    final absolute = money.isNegative ? -money : money;
+    return '$sign$_nonBreakingSpace${format(absolute)}';
+  }
 
   /// Formats [money] without the symbol, as `1.344.400`, for screens that
   /// show the `$` apart (the amount field).

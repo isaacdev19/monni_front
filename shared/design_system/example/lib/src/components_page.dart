@@ -281,6 +281,13 @@ class ComponentsPage extends StatelessWidget {
                 trailingLabel: 'Balance del mes',
                 trailingValue: r'$ 999.999.999.999',
               ),
+              MonniPageHeader(
+                overline: 'Noviembre 2026',
+                title: 'Movimientos',
+                trailingLabel: 'Balance del mes',
+                trailingValue: r'$ 0',
+                trailingTone: MonniValueTone.zero,
+              ),
             ],
           ),
         ),
@@ -297,6 +304,11 @@ class ComponentsPage extends StatelessWidget {
                 label: 'Ayer',
                 total: r'− $ 106.800',
                 tone: MonniDayTotalTone.negative,
+              ),
+              MonniDayHeader(
+                label: '3 de noviembre',
+                total: r'$ 0',
+                tone: MonniDayTotalTone.zero,
               ),
               MonniDayHeader(
                 label: 'Miércoles 30 de diciembre de 2026, día de cierre',
@@ -540,6 +552,31 @@ class ComponentsPage extends StatelessWidget {
                     spacing: MonniMovementRowSpacing.card,
                   ),
                 ],
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniEmptyState')),
+        _Padded(
+          Column(
+            children: [
+              MonniEmptyState(
+                title: 'No hay gastos en noviembre',
+                description: 'Este mes todavía no registras gastos.',
+                actionLabel: 'Ver todos',
+                onAction: () {},
+              ),
+              const SizedBox(height: 16),
+              MonniEmptyState(
+                title: 'No hay ingresos en noviembre',
+                description: 'Este mes todavía no registras ingresos.',
+                actionLabel: 'Ver todos',
+                onAction: () {},
+              ),
+              const SizedBox(height: 16),
+              const MonniEmptyState(
+                title: 'Aún no hay movimientos',
+                description: 'Usa el botón Registrar para agregar el primero.',
               ),
             ],
           ),

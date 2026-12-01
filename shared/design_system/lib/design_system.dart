@@ -20,6 +20,7 @@ export 'src/foundations/monni_typography.dart';
 export 'src/molecules/monni_amount_input.dart';
 export 'src/molecules/monni_category_option.dart';
 export 'src/molecules/monni_delta_pill.dart';
+export 'src/molecules/monni_empty_state.dart';
 export 'src/molecules/monni_form_row.dart';
 export 'src/molecules/monni_movement_row.dart';
 export 'src/molecules/monni_nav_item.dart';
