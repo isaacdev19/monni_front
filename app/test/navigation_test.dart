@@ -1,5 +1,6 @@
 import 'package:app/main.dart';
 import 'package:app/src/bootstrap.dart';
+import 'package:app/src/categories/categories_providers.dart';
 import 'package:app/src/database/database_provider.dart';
 import 'package:app/src/transactions/transactions_providers.dart';
 import 'package:core/core.dart';
@@ -19,9 +20,10 @@ import 'package:monni_transactions/monni_transactions.dart';
 /// The real Spanish strings, read from the ARB through the generated class.
 final _l10n = lookupAppLocalizations(const Locale('es'));
 
-/// Tab label, screen type, screen title and route, left to right.
+/// Tab label, screen type, text the screen shows and route, left to right.
 final _tabs = [
-  (_l10n.shellNavHome, HomeScreen, _l10n.homeScreenTitle, homeRoute),
+  // Inicio has no title in Figma: the logo shows the app name instead.
+  (_l10n.shellNavHome, HomeScreen, _l10n.appTitle, homeRoute),
   (
     _l10n.shellNavTransactions,
     TransactionsScreen,
@@ -203,6 +205,72 @@ void main() {
           .first,
     ))!;
     expect(saved.single.amount, const Money(45000));
+  });
+
+  testWidgets('"Ver todos" on Inicio opens Movimientos', (tester) async {
+    final container = await _pumpApp(tester);
+    await tester.runAsync(() async {
+      final market =
+          (await container
+                  .read(categoryRepositoryProvider)
+                  .watchCategories(EntryKind.expense)
+                  .first)
+              .first;
+      await container
+          .read(transactionRepositoryProvider)
+          .create(
+            TransactionInput(
+              kind: EntryKind.expense,
+              amount: const Money(45000),
+              categoryId: market.id,
+              date: LocalDate.today(),
+            ),
+          );
+    });
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(_l10n.homeSeeAll));
+    await tester.pumpAndSettle();
+
+    expect(_location(tester), transactionsRoute);
+    expect(find.byType(TransactionsScreen), findsOneWidget);
+    expect(_selectedIndex(tester), 1);
+  });
+
+  testWidgets('a movement saved from Inicio shows up on Inicio', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    expect(find.byType(MonniEmptyState), findsOneWidget);
+    expect(find.text(_l10n.homeSeeAll), findsNothing);
+
+    await tester.tap(find.byType(MonniAddButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(MonniAmountInput),
+        matching: find.byType(TextField),
+      ),
+      '45000',
+    );
+    await tester.tap(find.widgetWithText(MonniCategoryOption, 'Mercado'));
+    await tester.pump();
+    await tester.tap(find.byType(MonniPrimaryButton));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    expect(_location(tester), homeRoute);
+    expect(
+      tester.widget<MonniMovementRow>(find.byType(MonniMovementRow)).title,
+      'Mercado',
+    );
+    expect(
+      tester.widget<MonniStatTile>(find.byType(MonniStatTile).last).value,
+      const MoneyFormat().format(const Money(45000)),
+    );
+    expect(find.text(_l10n.homeSeeAll), findsOneWidget);
   });
 
   testWidgets('"+" is labelled from the ARB', (tester) async {

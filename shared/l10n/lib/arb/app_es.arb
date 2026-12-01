@@ -207,5 +207,192 @@
   "transactionsNewCategoryUnavailable": "Esa categoría ya no está disponible. Elige otra.",
   "@transactionsNewCategoryUnavailable": {
     "description": "Snackbar when the chosen category was archived or deleted before saving."
+  },
+  "transactionsMonthOverline": "{month}",
+  "@transactionsMonthOverline": {
+    "description": "Small line above the Movimientos title: the month shown, e.g. 'noviembre 2026'. The screen capitalizes the first letter.",
+    "placeholders": {
+      "month": {
+        "type": "DateTime",
+        "format": "LLLL y",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "transactionsBalanceLabel": "Balance del mes",
+  "@transactionsBalanceLabel": {
+    "description": "Label above the month's balance (income minus expenses) on Movimientos. Not affected by the filter."
+  },
+  "transactionsFilterAll": "Todos",
+  "@transactionsFilterAll": {
+    "description": "Filter chip that shows every movement."
+  },
+  "transactionsFilterExpenses": "Gastos",
+  "@transactionsFilterExpenses": {
+    "description": "Filter chip that shows only expenses."
+  },
+  "transactionsFilterIncomes": "Ingresos",
+  "@transactionsFilterIncomes": {
+    "description": "Filter chip that shows only incomes."
+  },
+  "transactionsDayToday": "Hoy",
+  "@transactionsDayToday": {
+    "description": "Heading of today's movements."
+  },
+  "transactionsDayYesterday": "Ayer",
+  "@transactionsDayYesterday": {
+    "description": "Heading of yesterday's movements."
+  },
+  "transactionsDayOther": "{date}",
+  "@transactionsDayOther": {
+    "description": "Heading of another day of the current year, e.g. '2 de noviembre'.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMd"
+      }
+    }
+  },
+  "transactionsDayOtherYear": "{date}",
+  "@transactionsDayOtherYear": {
+    "description": "Heading of a day of another year, e.g. '30 de diciembre de 2025'.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "transactionsEmptyExpensesTitle": "No hay gastos en {month}",
+  "@transactionsEmptyExpensesTitle": {
+    "description": "Empty state title when the Gastos filter leaves the month empty, e.g. 'No hay gastos en noviembre'.",
+    "placeholders": {
+      "month": {
+        "type": "DateTime",
+        "format": "MMMM"
+      }
+    }
+  },
+  "transactionsEmptyExpensesDescription": "Este mes todavía no registras gastos.",
+  "@transactionsEmptyExpensesDescription": {
+    "description": "Empty state description when the Gastos filter leaves the month empty."
+  },
+  "transactionsEmptyIncomesTitle": "No hay ingresos en {month}",
+  "@transactionsEmptyIncomesTitle": {
+    "description": "Empty state title when the Ingresos filter leaves the month empty, e.g. 'No hay ingresos en noviembre'.",
+    "placeholders": {
+      "month": {
+        "type": "DateTime",
+        "format": "MMMM"
+      }
+    }
+  },
+  "transactionsEmptyIncomesDescription": "Este mes todavía no registras ingresos.",
+  "@transactionsEmptyIncomesDescription": {
+    "description": "Empty state description when the Ingresos filter leaves the month empty."
+  },
+  "transactionsEmptyShowAll": "Ver todos",
+  "@transactionsEmptyShowAll": {
+    "description": "Button of a filtered empty state that goes back to the Todos filter."
+  },
+  "transactionsEmptyMonthTitle": "Aún no hay movimientos",
+  "@transactionsEmptyMonthTitle": {
+    "description": "Empty state title when the month has no movements at all."
+  },
+  "transactionsEmptyMonthDescription": "Usa el botón Registrar para agregar el primero.",
+  "@transactionsEmptyMonthDescription": {
+    "description": "Empty state description when the month has no movements at all. 'Registrar' is the + button."
+  },
+  "transactionsHelpBefore": "Usa el botón ",
+  "@transactionsHelpBefore": {
+    "description": "Footer hint under the list, part before the highlighted word: 'Usa el botón [Registrar] para agregar un movimiento.'"
+  },
+  "transactionsHelpHighlight": "Registrar",
+  "@transactionsHelpHighlight": {
+    "description": "Footer hint under the list, highlighted word: the + button."
+  },
+  "transactionsHelpAfter": " para agregar un movimiento.",
+  "@transactionsHelpAfter": {
+    "description": "Footer hint under the list, part after the highlighted word."
+  },
+  "transactionsRowExpense": "Gasto",
+  "@transactionsRowExpense": {
+    "description": "Subtitle of an expense row that has no note (the title is then the category)."
+  },
+  "transactionsRowIncome": "Ingreso",
+  "@transactionsRowIncome": {
+    "description": "Subtitle of an income row that has no note (the title is then the category)."
+  },
+  "transactionsUncategorized": "Sin categoría",
+  "@transactionsUncategorized": {
+    "description": "Row text when the movement's category can't be found."
+  },
+  "transactionsLoadError": "No se pudieron cargar los movimientos.",
+  "@transactionsLoadError": {
+    "description": "Shown on Movimientos when the movements can't be read."
+  },
+  "homeAvailableLabel": "Disponible del mes",
+  "@homeAvailableLabel": {
+    "description": "Label above the month's available (income minus expenses) on Inicio."
+  },
+  "homeChangeCaption": "vs. mes anterior",
+  "@homeChangeCaption": {
+    "description": "Text after the change pill on the available card, e.g. '↑ 8,4% vs. mes anterior'."
+  },
+  "homeNoPreviousMonth": "Aún no hay un mes anterior para comparar",
+  "@homeNoPreviousMonth": {
+    "description": "Shown instead of the change pill when the previous month has no movements."
+  },
+  "homeChangeUp": "Sube {value} frente al mes anterior",
+  "@homeChangeUp": {
+    "description": "What screen readers say for a change pill that goes up. value is '8,4%' or '$ 150.000'.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "8,4%"
+      }
+    }
+  },
+  "homeChangeDown": "Baja {value} frente al mes anterior",
+  "@homeChangeDown": {
+    "description": "What screen readers say for a change pill that goes down.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "8,4%"
+      }
+    }
+  },
+  "homeChangeFlat": "Igual que el mes anterior",
+  "@homeChangeFlat": {
+    "description": "What screen readers say for a change pill with no change."
+  },
+  "homeIncomeLabel": "Ingresos",
+  "@homeIncomeLabel": {
+    "description": "Label of the month's income tile on Inicio."
+  },
+  "homeExpensesLabel": "Gastos",
+  "@homeExpensesLabel": {
+    "description": "Label of the month's expenses tile on Inicio."
+  },
+  "homeLatestTitle": "Últimos movimientos",
+  "@homeLatestTitle": {
+    "description": "Heading of the latest movements on Inicio."
+  },
+  "homeSeeAll": "Ver todos",
+  "@homeSeeAll": {
+    "description": "Action next to 'Últimos movimientos' that opens the Movimientos tab."
+  },
+  "homeLoadError": "No se pudo cargar el resumen.",
+  "@homeLoadError": {
+    "description": "Shown on Inicio when the month summary can't be read."
+  },
+  "transactionsLatestEmptyTitle": "Aún no hay movimientos",
+  "@transactionsLatestEmptyTitle": {
+    "description": "Empty state title of the latest movements list (Inicio) when there are none."
+  },
+  "transactionsLatestEmptyDescription": "Usa el botón Registrar para agregar el primero.",
+  "@transactionsLatestEmptyDescription": {
+    "description": "Empty state description of the latest movements list. 'Registrar' is the + button."
   }
 }

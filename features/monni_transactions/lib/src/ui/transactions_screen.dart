@@ -1,10 +1,132 @@
 import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
+import 'package:monni_categories/monni_categories.dart';
+import 'package:monni_transactions/src/domain/day_group.dart';
+import 'package:monni_transactions/src/domain/month_summary.dart';
+import 'package:monni_transactions/src/domain/transaction.dart';
+import 'package:monni_transactions/src/domain/transaction_filter.dart';
+import 'package:monni_transactions/src/domain/transaction_repository.dart';
+import 'package:monni_transactions/src/ui/movements/category_index.dart';
+import 'package:monni_transactions/src/ui/movements/day_label.dart';
+import 'package:monni_transactions/src/ui/movements/movement_row.dart';
 
 /// Transactions tab. Empty for now: it only shows its title.
 class TransactionsScreen extends StatelessWidget {
   /// Creates the screen.
-  const TransactionsScreen({super.key});
+  const TransactionsScreen({
+    required this.transactions,
+    required this.categories,
+    this.today,
+    super.key,
+  });
+
+  /// Reads the month's movements and summary.
+  final TransactionRepository transactions;
+
+  /// Names and icons of the categories, archived ones included.
+  final CategoryRepository categories;
+
+  /// Today's date; defaults to the device's day. For tests.
+  final LocalDate Function()? today;
+
+  @override
+  State<TransactionsScreen> createState() => _TransactionsScreenState();
+}
+
+class _TransactionsScreenState extends State<TransactionsScreen>
+    with WidgetsBindingObserver {
+  static const MoneyFormat _money = MoneyFormat();
+
+  late LocalDate _today = _readToday();
+  TransactionFilter _filter = TransactionFilter.all;
+
+  List<DayGroup>? _groups;
+  MonthSummary? _summary;
+  CategoryIndex? _categories;
+  bool _failed = false;
+
+  StreamSubscription<List<DayGroup>>? _groupsSubscription;
+  StreamSubscription<MonthSummary>? _summarySubscription;
+
+  YearMonth get _month => _today.yearMonth;
+
+  LocalDate _readToday() => (widget.today ?? LocalDate.today)();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _listenToMonth();
+    _listenToCategories();
+  }
+
+  @override
+  void didUpdateWidget(TransactionsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.transactions != widget.transactions) _listenToMonth();
+    if (oldWidget.categories != widget.categories) _listenToCategories();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    // The app may have slept past midnight: «Hoy» and the month move on.
+    final today = _readToday();
+    if (today == _today) return;
+    final monthChanged = today.yearMonth != _month;
+    setState(() => _today = today);
+    if (monthChanged) _listenToMonth();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_groupsSubscription?.cancel());
+    unawaited(_summarySubscription?.cancel());
+    _categories?.dispose();
+    super.dispose();
+  }
+
+  void _listenToMonth() {
+    unawaited(_summarySubscription?.cancel());
+    _summary = null;
+    _summarySubscription = widget.transactions
+        .watchMonthSummary(_month)
+        .listen(
+          (summary) => setState(() => _summary = summary),
+          onError: _onError,
+        );
+    _listenToGroups(clear: true);
+  }
+
+  /// Keeps the previous groups until the new ones arrive, unless [clear].
+  void _listenToGroups({bool clear = false}) {
+    unawaited(_groupsSubscription?.cancel());
+    if (clear) _groups = null;
+    _groupsSubscription = widget.transactions
+        .watchMonthByDay(_month, filter: _filter)
+        .listen(
+          (groups) => setState(() => _groups = groups),
+          onError: _onError,
+        );
+  }
+
+  void _listenToCategories() {
+    _categories?.dispose();
+    _categories = CategoryIndex(
+      widget.categories,
+      onChange: () => setState(() {}),
+      onError: _onError,
+    );
+  }
+
+  void _onError(Object error) => setState(() => _failed = true);
+
+  void _setFilter(TransactionFilter filter) {
+    if (filter == _filter) return;
+    setState(() => _filter = filter);
+    _listenToGroups();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,4 +142,163 @@ class TransactionsScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _header(AppLocalizations l10n) {
+    final month = l10n.transactionsMonthOverline(
+      DateTime(_month.year, _month.month),
+    );
+    final summary = _summary;
+    final available = summary?.available;
+    return MonniPageHeader(
+      overline: _capitalized(month),
+      title: l10n.transactionsScreenTitle,
+      trailingLabel: summary == null ? null : l10n.transactionsBalanceLabel,
+      trailingValue: available == null
+          ? null
+          : available.isNegative
+          ? _money.formatSigned(available)
+          : _money.format(available),
+      trailingTone: available == null || available.isZero
+          ? MonniValueTone.zero
+          : available.isNegative
+          ? MonniValueTone.negative
+          : MonniValueTone.positive,
+    );
+  }
+
+  Widget _filters(AppLocalizations l10n) {
+    MonniFilterChip chip(
+      TransactionFilter filter,
+      String label,
+      MonniFilterChipTone tone,
+    ) => MonniFilterChip(
+      label: label,
+      selected: _filter == filter,
+      tone: tone,
+      onTap: () => _setFilter(filter),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      // Wraps to a second line with a large font instead of overflowing.
+      child: Wrap(
+        spacing: 7,
+        runSpacing: 7,
+        children: [
+          chip(
+            TransactionFilter.all,
+            l10n.transactionsFilterAll,
+            MonniFilterChipTone.neutral,
+          ),
+          chip(
+            TransactionFilter.expenses,
+            l10n.transactionsFilterExpenses,
+            MonniFilterChipTone.expense,
+          ),
+          chip(
+            TransactionFilter.incomes,
+            l10n.transactionsFilterIncomes,
+            MonniFilterChipTone.income,
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _body(BuildContext context, AppLocalizations l10n) {
+    if (_failed) {
+      return [
+        Text(
+          l10n.transactionsLoadError,
+          textAlign: TextAlign.center,
+          style: MonniTypography.bodyLg.copyWith(
+            color: MonniColors.of(context).text.secondary,
+          ),
+        ),
+      ];
+    }
+    final summary = _summary;
+    final groups = _groups;
+    // Nothing until both arrive, so the empty state never flashes.
+    if (summary == null || groups == null) return const [];
+    final monthDate = DateTime(_month.year, _month.month);
+    if (summary == MonthSummary.empty) {
+      return [
+        MonniEmptyState(
+          title: l10n.transactionsEmptyMonthTitle,
+          description: l10n.transactionsEmptyMonthDescription,
+        ),
+      ];
+    }
+    if (groups.isEmpty) {
+      final showAll = l10n.transactionsEmptyShowAll;
+      void onShowAll() => _setFilter(TransactionFilter.all);
+      return [
+        switch (_filter) {
+          TransactionFilter.incomes => MonniEmptyState(
+            title: l10n.transactionsEmptyIncomesTitle(monthDate),
+            description: l10n.transactionsEmptyIncomesDescription,
+            actionLabel: showAll,
+            onAction: onShowAll,
+          ),
+          // «Todos» with an empty list and a non-empty summary cannot
+          // happen; the expenses copy is the closest fallback.
+          _ => MonniEmptyState(
+            title: l10n.transactionsEmptyExpensesTitle(monthDate),
+            description: l10n.transactionsEmptyExpensesDescription,
+            actionLabel: showAll,
+            onAction: onShowAll,
+          ),
+        },
+      ];
+    }
+    return [
+      for (final (index, group) in groups.indexed) ...[
+        if (index > 0) const SizedBox(height: 22),
+        _dayGroup(group, l10n),
+      ],
+      Padding(
+        padding: const EdgeInsets.only(top: 25, bottom: 3),
+        child: MonniInlineHint(
+          before: l10n.transactionsHelpBefore,
+          highlight: l10n.transactionsHelpHighlight,
+          after: l10n.transactionsHelpAfter,
+        ),
+      ),
+    ];
+  }
+
+  Widget _dayGroup(DayGroup group, AppLocalizations l10n) {
+    final net = group.net;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MonniDayHeader(
+          label: dayLabel(group.date, _today, l10n),
+          total: _money.formatSigned(net),
+          tone: net.isZero
+              ? MonniDayTotalTone.zero
+              : net.isNegative
+              ? MonniDayTotalTone.negative
+              : MonniDayTotalTone.positive,
+        ),
+        MonniListCard(
+          rows: [
+            for (final transaction in group.transactions)
+              _row(transaction, l10n),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _row(Transaction transaction, AppLocalizations l10n) => movementRow(
+    transaction,
+    _categories?.of(transaction),
+    l10n,
+    spacing: MonniMovementRowSpacing.card,
+  );
+
+  /// «noviembre 2026» → «Noviembre 2026».
+  static String _capitalized(String text) =>
+      text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 }

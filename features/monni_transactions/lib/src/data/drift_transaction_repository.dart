@@ -56,6 +56,22 @@ final class DriftTransactionRepository implements TransactionRepository {
   }
 
   @override
+  Stream<List<Transaction>> watchLatest({required int limit}) {
+    if (limit <= 0) {
+      throw ArgumentError.value(limit, 'limit', 'Must be greater than 0.');
+    }
+    final query = _db.select(_transactions)
+      ..where((t) => t.deletedAt.isNull())
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.date),
+        (t) => OrderingTerm.desc(t.createdAt),
+        (t) => OrderingTerm.desc(t.id),
+      ])
+      ..limit(limit);
+    return query.watch().map((rows) => rows.map(_toTransaction).toList());
+  }
+
+  @override
   Stream<List<DayGroup>> watchMonthByDay(
     YearMonth month, {
     TransactionFilter filter = TransactionFilter.all,
