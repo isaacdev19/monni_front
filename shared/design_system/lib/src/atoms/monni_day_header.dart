@@ -1,4 +1,5 @@
 import 'package:design_system/src/foundations/monni_colors.dart';
+import 'package:design_system/src/foundations/monni_fitted_text.dart';
 import 'package:design_system/src/foundations/monni_typography.dart';
 import 'package:flutter/widgets.dart';
 
@@ -35,8 +36,17 @@ class MonniDayHeader extends StatelessWidget {
   /// Color of [total].
   final MonniDayTotalTone tone;
 
+  /// Largest share of the width the total can take.
+  static const double maxTotalShare = 0.6;
+
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => _build(context, constraints.maxWidth),
+    );
+  }
+
+  Widget _build(BuildContext context, double width) {
     final colors = MonniColors.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 0, 2, 9),
@@ -56,15 +66,21 @@ class MonniDayHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          // The total is never cut: the label gives way.
-          Text(
-            total,
-            style: MonniTypography.amountRow.copyWith(
-              color: switch (tone) {
-                MonniDayTotalTone.positive => colors.brand.green,
-                MonniDayTotalTone.negative ||
-                MonniDayTotalTone.zero => colors.text.secondary,
-              },
+          // The label gives way first; past [maxTotalShare] of the width
+          // (a long total or a large font) the total shrinks, never below
+          // 11 px.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: width * maxTotalShare),
+            child: MonniFittedText(
+              total,
+              textAlign: TextAlign.end,
+              style: MonniTypography.amountRow.copyWith(
+                color: switch (tone) {
+                  MonniDayTotalTone.positive => colors.brand.green,
+                  MonniDayTotalTone.negative ||
+                  MonniDayTotalTone.zero => colors.text.secondary,
+                },
+              ),
             ),
           ),
         ],

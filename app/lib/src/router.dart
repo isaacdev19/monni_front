@@ -63,7 +63,12 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: transactionsRoute,
-            builder: (context, state) => const TransactionsScreen(),
+            builder: (context, state) => Consumer(
+              builder: (context, ref, _) => TransactionsScreen(
+                transactions: ref.watch(transactionRepositoryProvider),
+                categories: ref.watch(categoryRepositoryProvider),
+              ),
+            ),
           ),
           GoRoute(
             path: budgetRoute,
