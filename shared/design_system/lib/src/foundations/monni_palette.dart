@@ -70,4 +70,11 @@ abstract final class MonniPalette {
 
   // chart
   static const Color chartOnGreen = Color(0xFFB9D7BD);
+
+  // overlays: white over brand and soft fills. Not Figma variables yet; the
+  // muted text is 80 % (Figma uses 73 % and 58 %, which fail 4.5:1).
+  static const Color overlayOnBrandTextMuted = Color(0xCCFFFFFF);
+  static const Color overlayOnBrandFill = Color(0x24FFFFFF);
+  static const Color overlayOnBrandOrb = Color(0x0FFFFFFF);
+  static const Color overlayOnSoftIconWell = Color(0x8CFFFFFF);
 }
