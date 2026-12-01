@@ -4,7 +4,7 @@ import 'package:design_system/src/foundations/monni_typography.dart';
 import 'package:flutter/widgets.dart';
 
 /// Color of a value: green when positive, red when negative, ink when
-/// neutral.
+/// neutral, gray when it is exactly zero.
 enum MonniValueTone {
   /// `brand/green`.
   positive,
@@ -14,6 +14,10 @@ enum MonniValueTone {
 
   /// `text/primary`.
   neutral,
+
+  /// Exactly zero, e.g. the balance of a month without movements:
+  /// `text/secondary`.
+  zero,
 }
 
 /// Top of a screen: a small line, a big title and, optionally, a label and
@@ -97,6 +101,7 @@ class MonniPageHeader extends StatelessWidget {
                             MonniValueTone.positive => colors.brand.green,
                             MonniValueTone.negative => colors.status.dangerText,
                             MonniValueTone.neutral => colors.text.primary,
+                            MonniValueTone.zero => colors.text.secondary,
                           },
                         ),
                       ),
