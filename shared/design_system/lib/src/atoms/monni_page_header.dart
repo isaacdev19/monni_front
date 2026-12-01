@@ -78,26 +78,30 @@ class MonniPageHeader extends StatelessWidget {
           if (value != null) ...[
             const SizedBox(width: 12),
             Flexible(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 3),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    if (trailingLabel != null)
-                      Text(trailingLabel!, style: small),
-                    const SizedBox(height: 3),
-                    MonniFittedText(
-                      value,
-                      textAlign: TextAlign.end,
-                      style: MonniTypography.amountItem.copyWith(
-                        color: switch (trailingTone) {
-                          MonniValueTone.positive => colors.brand.green,
-                          MonniValueTone.negative => colors.status.dangerText,
-                          MonniValueTone.neutral => colors.text.primary,
-                        },
+              // Right edge, like Figma; long values shrink within the slot.
+              child: Align(
+                alignment: Alignment.bottomRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      if (trailingLabel != null)
+                        Text(trailingLabel!, style: small),
+                      const SizedBox(height: 3),
+                      MonniFittedText(
+                        value,
+                        textAlign: TextAlign.end,
+                        style: MonniTypography.amountItem.copyWith(
+                          color: switch (trailingTone) {
+                            MonniValueTone.positive => colors.brand.green,
+                            MonniValueTone.negative => colors.status.dangerText,
+                            MonniValueTone.neutral => colors.text.primary,
+                          },
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

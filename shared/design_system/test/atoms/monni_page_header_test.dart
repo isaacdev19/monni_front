@@ -50,6 +50,14 @@ void main() {
     );
   });
 
+  testWidgets('the value sits at the right edge', (tester) async {
+    await _pump(tester);
+
+    final header = tester.getRect(find.byType(MonniPageHeader));
+    final value = tester.getRect(find.text(r'$ 2.455.600'));
+    expect(value.right, closeTo(header.right, 0.5));
+  });
+
   for (final (tone, color) in [
     (MonniValueTone.negative, colors.status.dangerText),
     (MonniValueTone.neutral, colors.text.primary),
