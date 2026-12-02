@@ -17,7 +17,7 @@ final Provider<BudgetRepository> budgetRepositoryProvider =
       ),
     );
 
-/// Month without budget copy the previous one, for the budget screen.
+/// «Month without budget → copy the previous one», for the budget screen.
 final Provider<PrepareMonthBudget> prepareMonthBudgetProvider =
     Provider<PrepareMonthBudget>(
       (ref) => PrepareMonthBudget(ref.watch(budgetRepositoryProvider)),
