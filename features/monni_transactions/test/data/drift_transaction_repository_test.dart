@@ -673,4 +673,209 @@ void main() {
       await expectation;
     });
   });
+
+  group('recurring payments', () {
+    final nov = YearMonth(2026, 11);
+    late String rent;
+
+    setUp(() async {
+      rent = await insertRecurringItem();
+    });
+
+    TransactionInput payment({
+      String date = '2026-11-03',
+      int pesos = 1200000,
+      String? categoryId,
+      String? itemId,
+    }) => input(
+      pesos: pesos,
+      date: date,
+      categoryId: categoryId,
+      note: 'Arriendo',
+      isFixed: true,
+      recurringItemId: itemId ?? rent,
+    );
+
+    Future<List<TransactionRow>> rows() => db.select(db.transactions).get();
+
+    test(
+      'payRecurring creates the payment once; paying again returns it',
+      () async {
+        final first = await repository.payRecurring(payment());
+        final again = await repository.payRecurring(
+          payment(date: '2026-11-20', pesos: 1),
+        );
+
+        expect(again.id, first.id);
+        expect(again.amount, const Money(1200000));
+        expect(first.isFixed, isTrue);
+        expect(first.recurringItemId, rent);
+        expect(first.note, 'Arriendo');
+        expect(await rows(), hasLength(1));
+      },
+    );
+
+    test('two payments at once still make one', () async {
+      final both = await Future.wait([
+        repository.payRecurring(payment()),
+        repository.payRecurring(payment(date: '2026-11-04')),
+      ]);
+
+      expect(both[0].id, both[1].id);
+      expect(await rows(), hasLength(1));
+    });
+
+    test('another month is another payment', () async {
+      await repository.payRecurring(payment());
+      await repository.payRecurring(payment(date: '2026-12-03'));
+
+      expect(await rows(), hasLength(2));
+    });
+
+    test('accepts an archived category, unlike create', () async {
+      await categories.archive(market.id);
+
+      final paid = await repository.payRecurring(payment());
+
+      expect(paid.categoryId, market.id);
+      await expectLater(
+        repository.create(input(date: '2026-11-04')),
+        throwsA(isA<TransactionCategoryArchived>()),
+      );
+    });
+
+    test('rejects what is not a fixed expense of an item', () async {
+      expect(
+        () => repository.payRecurring(input(isFixed: true)),
+        throwsArgumentError,
+      );
+      expect(
+        () => repository.payRecurring(input(recurringItemId: rent)),
+        throwsArgumentError,
+      );
+      expect(
+        () => repository.payRecurring(
+          input(kind: EntryKind.income, isFixed: true, recurringItemId: rent),
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('amount and item are checked', () async {
+      await expectLater(
+        repository.payRecurring(payment(pesos: 0)),
+        throwsA(isA<TransactionAmountInvalid>()),
+      );
+      await expectLater(
+        repository.payRecurring(payment(itemId: 'missing')),
+        throwsA(isA<TransactionRecurringItemNotFound>()),
+      );
+      expect(await rows(), isEmpty);
+    });
+
+    test('create and update clash with a live payment of that month', () async {
+      await repository.payRecurring(payment());
+
+      await expectLater(
+        repository.create(payment(date: '2026-11-20')),
+        throwsA(
+          isA<TransactionRecurringAlreadyPaid>()
+              .having((f) => f.recurringItemId, 'item', rent)
+              .having((f) => f.month, 'month', nov),
+        ),
+      );
+      final december = await repository.create(payment(date: '2026-12-03'));
+      await expectLater(
+        repository.update(december.id, payment(date: '2026-11-25')),
+        throwsA(isA<TransactionRecurringAlreadyPaid>()),
+      );
+    });
+
+    test('findRecurringPayment: the live one of that month only', () async {
+      expect(await repository.findRecurringPayment(rent, nov), isNull);
+      final paid = await repository.payRecurring(payment(date: '2026-11-30'));
+      await repository.payRecurring(payment(date: '2026-12-01'));
+
+      expect((await repository.findRecurringPayment(rent, nov))!.id, paid.id);
+      expect(
+        await repository.findRecurringPayment(rent, YearMonth(2026, 10)),
+        isNull,
+      );
+    });
+
+    test('undo soft deletes the payment; undoing again does nothing', () async {
+      final paid = await repository.payRecurring(payment());
+
+      await repository.undoRecurringPayment(rent, nov);
+      await repository.undoRecurringPayment(rent, nov);
+
+      final row = (await rows()).single;
+      expect(row.id, paid.id);
+      expect(row.deletedAt, isNotNull);
+      expect(await repository.findRecurringPayment(rent, nov), isNull);
+      expect(await monthDates('2026-11'), isEmpty);
+    });
+
+    test('undo without a payment does nothing and does not fail', () async {
+      await repository.undoRecurringPayment(rent, nov);
+
+      expect(await rows(), isEmpty);
+    });
+
+    test('undo touches only that item and that month', () async {
+      final other = await insertRecurringItem();
+      await repository.payRecurring(payment());
+      await repository.payRecurring(payment(date: '2026-12-03'));
+      await repository.payRecurring(payment(itemId: other));
+      await repository.create(input(date: '2026-11-03'));
+
+      await repository.undoRecurringPayment(rent, nov);
+
+      final live = (await rows()).where((r) => r.deletedAt == null);
+      expect(live, hasLength(3));
+    });
+
+    test('pay, undo and pay again: a new transaction', () async {
+      final first = await repository.payRecurring(payment());
+      await repository.undoRecurringPayment(rent, nov);
+
+      final second = await repository.payRecurring(payment(date: '2026-11-04'));
+
+      expect(second.id, isNot(first.id));
+      expect((await repository.findRecurringPayment(rent, nov))!.id, second.id);
+    });
+
+    test('watchRecurringPayments follows pay and undo, by item', () async {
+      final seen = <Map<String, String>>[];
+      final subscription = repository
+          .watchRecurringPayments(nov)
+          .listen(
+            (payments) => seen.add({
+              for (final MapEntry(:key, :value) in payments.entries)
+                key: value.date.toString(),
+            }),
+          );
+      addTearDown(subscription.cancel);
+      Future<void> settle() => pumpEventQueue();
+
+      await settle();
+      await repository.create(input(date: '2026-11-02'));
+      await settle();
+      await repository.payRecurring(payment());
+      await settle();
+      await repository.payRecurring(payment(date: '2026-12-03'));
+      await settle();
+      await repository.undoRecurringPayment(rent, nov);
+      await settle();
+
+      // Every write emits again; a December payment changes nothing here.
+      expect(seen, [
+        <String, String>{},
+        <String, String>{},
+        {rent: '2026-11-03'},
+        {rent: '2026-11-03'},
+        <String, String>{},
+      ]);
+    });
+  });
 }

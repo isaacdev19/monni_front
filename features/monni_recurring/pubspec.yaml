@@ -22,3 +22,5 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Only for the test that a payment raises the category's spending.
+  monni_budget: ^0.0.1

@@ -1,3 +1,5 @@
+import 'package:core/core.dart';
+
 /// Why a transaction operation was rejected.
 sealed class TransactionFailure implements Exception {
   const TransactionFailure();
@@ -91,4 +93,21 @@ final class TransactionNotFound extends TransactionFailure {
 
   @override
   String toString() => 'TransactionNotFound($id)';
+}
+
+/// The recurring item already has a live payment in that month: there is
+/// one payment per item and month.
+final class TransactionRecurringAlreadyPaid extends TransactionFailure {
+  /// Creates the failure for [recurringItemId] in [month].
+  const TransactionRecurringAlreadyPaid(this.recurringItemId, this.month);
+
+  /// The recurring item.
+  final String recurringItemId;
+
+  /// The month it is already paid in.
+  final YearMonth month;
+
+  @override
+  String toString() =>
+      'TransactionRecurringAlreadyPaid($recurringItemId, $month)';
 }

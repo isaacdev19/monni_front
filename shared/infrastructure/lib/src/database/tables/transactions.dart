@@ -9,6 +9,13 @@ import 'package:infrastructure/src/database/tables/recurring_items.dart';
 @TableIndex(name: 'transactions_date', columns: {#date})
 @TableIndex(name: 'transactions_category_date', columns: {#categoryId, #date})
 @TableIndex(name: 'transactions_recurring_item', columns: {#recurringItemId})
+// One live payment per recurring item and month (the month of `date`).
+// Deleted payments are left out, so undoing frees the month again.
+@TableIndex.sql('''
+  CREATE UNIQUE INDEX transactions_recurring_month
+    ON transactions (recurring_item_id, substr(date, 1, 7))
+    WHERE deleted_at IS NULL AND recurring_item_id IS NOT NULL;
+''')
 class Transactions extends Table with RowMetadata {
   /// Expense or income, stored as text.
   late final Column<String> kind = textEnum<EntryKind>().check(

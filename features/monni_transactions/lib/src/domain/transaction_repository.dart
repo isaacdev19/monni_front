@@ -46,7 +46,8 @@ abstract interface class TransactionRepository {
   ///
   /// Throws [TransactionAmountInvalid], [TransactionNoteTooLong],
   /// [TransactionCategoryNotFound], [TransactionCategoryKindMismatch],
-  /// [TransactionCategoryArchived] or [TransactionRecurringItemNotFound].
+  /// [TransactionCategoryArchived], [TransactionRecurringItemNotFound] or
+  /// [TransactionRecurringAlreadyPaid].
   Future<Transaction> create(TransactionInput input);
 
   /// Replaces the fields of the transaction [id] with [input].
@@ -54,6 +55,32 @@ abstract interface class TransactionRepository {
   /// Same failures as [create], plus [TransactionNotFound]. An archived
   /// category is kept if it does not change.
   Future<Transaction> update(String id, TransactionInput input);
+
+  /// The live payment of the recurring item [recurringItemId] in [month]
+  /// (a transaction with its id dated in that month), or null.
+  Future<Transaction?> findRecurringPayment(
+    String recurringItemId,
+    YearMonth month,
+  );
+
+  /// The live payments of [month], by recurring item id.
+  Stream<Map<String, Transaction>> watchRecurringPayments(YearMonth month);
+
+  /// Registers the payment [input] of a recurring item in the month of
+  /// `input.date`, or returns the live one it already has there: paying
+  /// twice never makes two. Unlike [create], an archived category is
+  /// accepted, since the item may keep one.
+  ///
+  /// [input] must be a fixed expense with a `recurringItemId`; anything
+  /// else is a programming error ([ArgumentError]). Throws
+  /// [TransactionAmountInvalid], [TransactionNoteTooLong],
+  /// [TransactionCategoryNotFound], [TransactionCategoryKindMismatch] or
+  /// [TransactionRecurringItemNotFound].
+  Future<Transaction> payRecurring(TransactionInput input);
+
+  /// Soft deletes the live payment of [recurringItemId] in [month]. Does
+  /// nothing when there is none.
+  Future<void> undoRecurringPayment(String recurringItemId, YearMonth month);
 
   /// Soft deletes the transaction [id]. Throws [TransactionNotFound].
   Future<void> delete(String id);

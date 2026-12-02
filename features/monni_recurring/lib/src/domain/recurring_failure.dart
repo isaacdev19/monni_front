@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:monni_recurring/src/domain/recurring_rules.dart';
 
 /// Why a recurring item operation was rejected.
@@ -67,4 +68,32 @@ final class RecurringCategoryArchived extends RecurringFailure {
 
   @override
   String toString() => 'RecurringCategoryArchived($categoryId)';
+}
+
+/// The amount paid is zero, negative or above `Money.maxPesos`.
+final class RecurringPaymentAmountInvalid extends RecurringFailure {
+  /// Creates the failure for [amount].
+  const RecurringPaymentAmountInvalid(this.amount);
+
+  /// The rejected amount.
+  final Money amount;
+
+  @override
+  String toString() => 'RecurringPaymentAmountInvalid(${amount.pesos})';
+}
+
+/// The item cannot be paid in that month: it is paused, out of its range,
+/// or the month has not started yet.
+final class RecurringNotDueInMonth extends RecurringFailure {
+  /// Creates the failure for [itemId] in [month].
+  const RecurringNotDueInMonth(this.itemId, this.month);
+
+  /// The item.
+  final String itemId;
+
+  /// The month it was paid in.
+  final YearMonth month;
+
+  @override
+  String toString() => 'RecurringNotDueInMonth($itemId, $month)';
 }
