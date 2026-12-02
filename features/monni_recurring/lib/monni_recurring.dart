@@ -10,6 +10,7 @@ export 'src/domain/mark_recurring_paid.dart';
 export 'src/domain/recurring_failure.dart';
 export 'src/domain/recurring_item.dart';
 export 'src/domain/recurring_month.dart';
+export 'src/domain/recurring_month_list.dart';
 export 'src/domain/recurring_occurrence.dart';
 export 'src/domain/recurring_payment_date.dart';
 export 'src/domain/recurring_payments.dart';
@@ -18,6 +19,7 @@ export 'src/domain/recurring_rules.dart';
 export 'src/domain/recurring_schedule.dart';
 export 'src/domain/recurring_status.dart';
 export 'src/domain/undo_recurring_payment.dart';
+export 'src/domain/watch_recurring_month.dart';
 export 'src/ui/recurring_screen.dart';
 
 /// Route of the recurring items tab.
