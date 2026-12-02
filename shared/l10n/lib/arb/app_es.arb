@@ -597,5 +597,35 @@
   "budgetEditClearAction": "Quitar topes",
   "@budgetEditClearAction": {
     "description": "Button that saves the month with no limits at all."
+  },
+  "budgetAlertAtLimit": "{category} llegó a su tope",
+  "@budgetAlertAtLimit": {
+    "description": "Yellow alert for a category exactly at its limit (100 %), e.g. 'Transporte llegó a su tope'.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Transporte"
+      }
+    }
+  },
+  "budgetAlertNearSemantic": "Alerta: {message}",
+  "@budgetAlertNearSemantic": {
+    "description": "What screen readers say for a yellow budget alert. message is the visible text.",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Transporte va en 91% de su tope"
+      }
+    }
+  },
+  "budgetAlertExceededSemantic": "Tope superado: {message}",
+  "@budgetAlertExceededSemantic": {
+    "description": "What screen readers say for a coral budget alert. message is the visible text.",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Ocio y salidas superó su tope por $ 30.000"
+      }
+    }
   }
 }

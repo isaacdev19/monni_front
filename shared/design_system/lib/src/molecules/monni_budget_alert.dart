@@ -15,12 +15,14 @@ enum MonniBudgetAlertLevel {
 /// Band with a bell and a sentence about a category's limit, e.g.
 /// «Transporte va en 91% de su tope» (Figma «Alertas», 47:1168).
 ///
-/// Screen readers hear only [message]; the bell is decorative.
+/// Screen readers hear [semanticLabel] (by default [message]); the bell is
+/// decorative.
 class MonniBudgetAlert extends StatelessWidget {
   /// Creates the alert.
   const MonniBudgetAlert({
     required this.level,
     required this.message,
+    this.semanticLabel,
     super.key,
   });
 
@@ -29,6 +31,10 @@ class MonniBudgetAlert extends StatelessWidget {
 
   /// The sentence, already written by the caller. It wraps.
   final String message;
+
+  /// What screen readers say instead of [message], e.g. «Alerta: …» so
+  /// the alert stands apart from the rest of the screen.
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +51,8 @@ class MonniBudgetAlert extends StatelessWidget {
     };
     return Semantics(
       container: true,
+      label: semanticLabel ?? message,
+      excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: fill,

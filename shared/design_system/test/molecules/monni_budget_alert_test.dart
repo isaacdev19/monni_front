@@ -84,4 +84,33 @@ void main() {
     );
     handle.dispose();
   });
+
+  testWidgets('a semantic label replaces the message for screen readers '
+      'only', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpThemed(
+      tester,
+      const SizedBox(
+        width: 346,
+        child: MonniBudgetAlert(
+          level: MonniBudgetAlertLevel.exceeded,
+          message: r'Ocio y salidas superó su tope por $ 30.000',
+          semanticLabel:
+              r'Tope superado: Ocio y salidas superó su tope por $ 30.000',
+        ),
+      ),
+    );
+
+    expect(
+      find.bySemanticsLabel(
+        r'Tope superado: Ocio y salidas superó su tope por $ 30.000',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(r'Ocio y salidas superó su tope por $ 30.000'),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
 }
