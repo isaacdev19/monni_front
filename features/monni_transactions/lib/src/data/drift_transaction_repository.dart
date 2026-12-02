@@ -96,23 +96,7 @@ final class DriftTransactionRepository implements TransactionRepository {
     return _db.transaction(() async {
       await _checkCategory(input.kind, input.categoryId, allowArchived: false);
       await _checkRecurringItem(input.recurringItemId);
-      final now = _now().toUtc();
-      final row = await _db
-          .into(_transactions)
-          .insertReturning(
-            TransactionsCompanion.insert(
-              kind: input.kind,
-              amount: input.amount.pesos,
-              categoryId: input.categoryId,
-              date: input.date.toString(),
-              note: Value(note),
-              isFixed: Value(input.isFixed),
-              recurringItemId: Value(input.recurringItemId),
-              createdAt: Value(now),
-              updatedAt: Value(now),
-            ),
-          );
-      return _toTransaction(row);
+      return _toTransaction(await _insert(input, note));
     });
   }
 
@@ -130,20 +114,80 @@ final class DriftTransactionRepository implements TransactionRepository {
         allowArchived: input.categoryId == current.categoryId,
       );
       await _checkRecurringItem(input.recurringItemId);
-      await _write(
-        id,
-        TransactionsCompanion(
-          kind: Value(input.kind),
-          amount: Value(input.amount.pesos),
-          categoryId: Value(input.categoryId),
-          date: Value(input.date.toString()),
-          note: Value(note),
-          isFixed: Value(input.isFixed),
-          recurringItemId: Value(input.recurringItemId),
+      await _guardPayment(
+        input,
+        () => _write(
+          id,
+          TransactionsCompanion(
+            kind: Value(input.kind),
+            amount: Value(input.amount.pesos),
+            categoryId: Value(input.categoryId),
+            date: Value(input.date.toString()),
+            note: Value(note),
+            isFixed: Value(input.isFixed),
+            recurringItemId: Value(input.recurringItemId),
+          ),
         ),
       );
       return _toTransaction(await _liveRow(id));
     });
+  }
+
+  @override
+  Future<Transaction?> findRecurringPayment(
+    String recurringItemId,
+    YearMonth month,
+  ) async {
+    final row = await _livePayment(recurringItemId, month);
+    return row == null ? null : _toTransaction(row);
+  }
+
+  @override
+  Stream<Map<String, Transaction>> watchRecurringPayments(YearMonth month) =>
+      watchMonth(month).map(
+        (transactions) => {
+          for (final transaction in transactions)
+            ?transaction.recurringItemId: transaction,
+        },
+      );
+
+  @override
+  Future<Transaction> payRecurring(TransactionInput input) async {
+    final itemId = input.recurringItemId;
+    if (itemId == null || !input.isFixed || input.kind != EntryKind.expense) {
+      throw ArgumentError.value(
+        input,
+        'input',
+        'A recurring payment is a fixed expense with a recurringItemId.',
+      );
+    }
+    TransactionRules.checkAmount(input.amount);
+    final note = TransactionRules.cleanNote(input.note);
+    return _db.transaction(() async {
+      // The item may keep an archived category.
+      await _checkCategory(input.kind, input.categoryId, allowArchived: true);
+      await _checkRecurringItem(itemId);
+      final paid = await _livePayment(itemId, input.date.yearMonth);
+      if (paid != null) return _toTransaction(paid);
+      return _toTransaction(await _insert(input, note));
+    });
+  }
+
+  @override
+  Future<void> undoRecurringPayment(
+    String recurringItemId,
+    YearMonth month,
+  ) async {
+    final now = _now().toUtc();
+    await (_db.update(_transactions)..where(
+          (t) =>
+              t.recurringItemId.equals(recurringItemId) &
+              t.deletedAt.isNull() &
+              _inMonth(t, month),
+        ))
+        .write(
+          TransactionsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+        );
   }
 
   @override
@@ -168,6 +212,67 @@ final class DriftTransactionRepository implements TransactionRepository {
       ),
     );
   });
+
+  Future<TransactionRow> _insert(TransactionInput input, String? note) {
+    final now = _now().toUtc();
+    return _guardPayment(
+      input,
+      () => _db
+          .into(_transactions)
+          .insertReturning(
+            TransactionsCompanion.insert(
+              kind: input.kind,
+              amount: input.amount.pesos,
+              categoryId: input.categoryId,
+              date: input.date.toString(),
+              note: Value(note),
+              isFixed: Value(input.isFixed),
+              recurringItemId: Value(input.recurringItemId),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+            ),
+          ),
+    );
+  }
+
+  /// Runs [write], turning a clash with the one-payment-per-month index
+  /// into [TransactionRecurringAlreadyPaid].
+  static Future<T> _guardPayment<T>(
+    TransactionInput input,
+    Future<T> Function() write,
+  ) async {
+    try {
+      return await write();
+    } on Exception catch (error) {
+      final itemId = input.recurringItemId;
+      if (itemId != null && error.toString().contains(_recurringMonthIndex)) {
+        throw TransactionRecurringAlreadyPaid(itemId, input.date.yearMonth);
+      }
+      rethrow;
+    }
+  }
+
+  /// Name of the unique index on (recurring item, month of the date).
+  static const String _recurringMonthIndex = 'transactions_recurring_month';
+
+  /// Dated in [month]: a half-open range on the `YYYY-MM-DD` text.
+  static Expression<bool> _inMonth($TransactionsTable t, YearMonth month) =>
+      t.date.isBiggerOrEqualValue(month.firstDay.toString()) &
+      t.date.isSmallerThanValue(month.next.firstDay.toString());
+
+  Future<TransactionRow?> _livePayment(
+    String recurringItemId,
+    YearMonth month,
+  ) =>
+      (_db.select(_transactions)
+            ..where(
+              (t) =>
+                  t.recurringItemId.equals(recurringItemId) &
+                  t.deletedAt.isNull() &
+                  _inMonth(t, month),
+            )
+            ..limit(1))
+          .getSingleOrNull();
 
   /// Writes [changes] and a fresh `updatedAt` to the live transaction [id].
   Future<void> _write(String id, TransactionsCompanion changes) async {

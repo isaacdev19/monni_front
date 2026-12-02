@@ -118,4 +118,81 @@ void main() {
 
     expect(read.deletedAt, isNotNull);
   });
+
+  group('one live payment per recurring item and month', () {
+    late RecurringItemRow item;
+
+    setUp(() async {
+      item = await insertRecurringItem(db, categoryId: category.id);
+    });
+
+    test('a second live payment in the same month is refused', () async {
+      await db
+          .into(db.transactions)
+          .insert(
+            _transaction(
+              category.id,
+              date: '2026-11-03',
+              recurringItemId: item.id,
+            ),
+          );
+
+      await expectLater(
+        db
+            .into(db.transactions)
+            .insert(
+              _transaction(
+                category.id,
+                date: '2026-11-29',
+                recurringItemId: item.id,
+              ),
+            ),
+        throwsConstraint('UNIQUE'),
+      );
+    });
+
+    test('another month, another item or no item is fine', () async {
+      final other = await insertRecurringItem(db, categoryId: category.id);
+      for (final (date, itemId) in [
+        ('2026-11-03', item.id),
+        ('2026-12-03', item.id),
+        ('2026-11-03', other.id),
+        ('2026-11-03', null),
+        ('2026-11-04', null),
+      ]) {
+        await db
+            .into(db.transactions)
+            .insert(
+              _transaction(category.id, date: date, recurringItemId: itemId),
+            );
+      }
+
+      expect(await db.select(db.transactions).get(), hasLength(5));
+    });
+
+    test('a soft-deleted payment frees its month', () async {
+      final first = await db
+          .into(db.transactions)
+          .insertReturning(
+            _transaction(
+              category.id,
+              date: '2026-11-03',
+              recurringItemId: item.id,
+            ),
+          );
+      await softDelete(db, db.transactions, first.id);
+
+      await db
+          .into(db.transactions)
+          .insert(
+            _transaction(
+              category.id,
+              date: '2026-11-04',
+              recurringItemId: item.id,
+            ),
+          );
+
+      expect(await db.select(db.transactions).get(), hasLength(2));
+    });
+  });
 }

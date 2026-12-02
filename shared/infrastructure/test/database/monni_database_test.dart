@@ -12,8 +12,8 @@ void main() {
     expect(row.data.values.single, 1);
   });
 
-  test('schema version is 1', () {
-    expect(openTestDatabase().schemaVersion, 1);
+  test('schema version is 2', () {
+    expect(openTestDatabase().schemaVersion, 2);
   });
 
   test('new rows get a UUID v7 id and UTC timestamps', () async {
