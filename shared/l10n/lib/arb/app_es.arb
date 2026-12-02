@@ -394,5 +394,142 @@
   "transactionsLatestEmptyDescription": "Usa el botón Registrar para agregar el primero.",
   "@transactionsLatestEmptyDescription": {
     "description": "Empty state description of the latest movements list. 'Registrar' is the + button."
+  },
+  "budgetMonthOverline": "{month}",
+  "@budgetMonthOverline": {
+    "description": "Small line above the Presupuesto title: the month shown, e.g. 'noviembre 2026'. The screen capitalizes the first letter.",
+    "placeholders": {
+      "month": {
+        "type": "DateTime",
+        "format": "LLLL y",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "budgetAvailableLabel": "Disponible para gastar",
+  "@budgetAvailableLabel": {
+    "description": "Label of the amount left to spend on the budget summary card."
+  },
+  "budgetSpentLabel": "Gastado",
+  "@budgetSpentLabel": {
+    "description": "Label of the total spent by the categories with a limit, on the budget summary card."
+  },
+  "budgetLimitLabel": "Presupuesto",
+  "@budgetLimitLabel": {
+    "description": "Label of the sum of the month's limits, on the budget summary card."
+  },
+  "budgetPercentSuffix": "%",
+  "@budgetPercentSuffix": {
+    "description": "Small sign after the number in the budget donut, e.g. '68' then '%'."
+  },
+  "budgetDonutSemantic": "{percent} % del presupuesto usado",
+  "@budgetDonutSemantic": {
+    "description": "What screen readers say for the budget donut. percent is a whole number, e.g. '68'.",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "68"
+      }
+    }
+  },
+  "budgetByCategoryTitle": "Por categoría",
+  "@budgetByCategoryTitle": {
+    "description": "Heading of the list of categories on Presupuesto."
+  },
+  "budgetEdit": "Editar",
+  "@budgetEdit": {
+    "description": "Action next to 'Por categoría' that opens the screen to edit the limits."
+  },
+  "budgetRowLimit": "de {limit}",
+  "@budgetRowLimit": {
+    "description": "Text after the amount spent in a budget row, e.g. 'de $ 650.000'.",
+    "placeholders": {
+      "limit": {
+        "type": "String",
+        "example": "$ 650.000"
+      }
+    }
+  },
+  "budgetRowNoLimit": "sin tope",
+  "@budgetRowNoLimit": {
+    "description": "Text after the amount spent in a row of a category without a limit."
+  },
+  "budgetRowExceeded": "Excedido",
+  "@budgetRowExceeded": {
+    "description": "Shown instead of the percentage in the row of a category over its limit."
+  },
+  "budgetNoLimitNote": "Los gastos sin tope no cuentan en el presupuesto.",
+  "@budgetNoLimitNote": {
+    "description": "Note under the list when some categories have spending but no limit."
+  },
+  "budgetAlertNear": "{category} va en {percent} de su tope",
+  "@budgetAlertNear": {
+    "description": "Yellow alert for a category near its limit, e.g. 'Transporte va en 91% de su tope'.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Transporte"
+      },
+      "percent": {
+        "type": "String",
+        "example": "91%"
+      }
+    }
+  },
+  "budgetAlertExceeded": "{category} superó su tope por {amount}",
+  "@budgetAlertExceeded": {
+    "description": "Coral alert for a category over its limit, e.g. 'Ocio y salidas superó su tope por $ 30.000'.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Ocio y salidas"
+      },
+      "amount": {
+        "type": "String",
+        "example": "$ 30.000"
+      }
+    }
+  },
+  "budgetCopiedTitle": "Copiamos tu presupuesto de {month}",
+  "@budgetCopiedTitle": {
+    "description": "Notice when the month's limits were just copied from an earlier month, e.g. 'Copiamos tu presupuesto de noviembre'.",
+    "placeholders": {
+      "month": {
+        "type": "DateTime",
+        "format": "MMMM"
+      }
+    }
+  },
+  "budgetCopiedDescription": "Puedes ajustar los topes cuando quieras con Editar.",
+  "@budgetCopiedDescription": {
+    "description": "Second line of the copied-budget notice."
+  },
+  "budgetEmptyTitle": "Aún no tienes un presupuesto",
+  "@budgetEmptyTitle": {
+    "description": "Empty state title when the month has no limits."
+  },
+  "budgetEmptyDescription": "Define cuánto quieres gastar en cada categoría este mes y sigue tu avance.",
+  "@budgetEmptyDescription": {
+    "description": "Empty state description when the month has no limits."
+  },
+  "budgetEmptyAction": "Crear presupuesto",
+  "@budgetEmptyAction": {
+    "description": "Button of the empty budget state; opens the screen to set the limits."
+  },
+  "budgetUncategorized": "Sin categoría",
+  "@budgetUncategorized": {
+    "description": "Row name when the category of a limit or of a spending can't be found."
+  },
+  "budgetLoadError": "No se pudo cargar el presupuesto.",
+  "@budgetLoadError": {
+    "description": "Shown on Presupuesto when the budget can't be read."
+  },
+  "budgetEditTitle": "Editar topes",
+  "@budgetEditTitle": {
+    "description": "Title of the screen to edit the month's limits."
+  },
+  "budgetEditCancel": "Cancelar",
+  "@budgetEditCancel": {
+    "description": "Action on the edit-limits screen that leaves without saving."
   }
 }

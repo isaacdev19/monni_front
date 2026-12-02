@@ -716,6 +716,7 @@ class ComponentsPage extends StatelessWidget {
                 percentSuffix: '%',
                 donutTone: MonniDonutTone.over,
                 donutSemanticLabel: '112 % del presupuesto usado',
+                availableTone: MonniSummaryTone.negative,
               ),
             ],
           ),
