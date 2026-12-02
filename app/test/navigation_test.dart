@@ -304,6 +304,30 @@ void main() {
     expect(_selectedIndex(tester), 2);
   });
 
+  testWidgets('«Agregar gasto fijo» opens /recurring/new full screen, and '
+      '«Cancelar» comes back', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(_tabLabel(_l10n.shellNavRecurring));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.recurringEmptyTitle), findsOneWidget);
+
+    await tester.tap(find.text(_l10n.recurringEmptyAction));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    expect(_location(tester), recurringNewRoute);
+    expect(find.byType(RecurringNewScreen), findsOneWidget);
+    expect(find.byType(MonniBottomNav).hitTestable(), findsNothing);
+
+    await tester.tap(find.text(_l10n.recurringNewCancel));
+    await tester.pumpAndSettle();
+
+    expect(_location(tester), recurringRoute);
+    expect(find.byType(RecurringScreen), findsOneWidget);
+    expect(_selectedIndex(tester), 3);
+  });
+
   testWidgets('saving a limit returns to Presupuesto with it', (tester) async {
     await _pumpApp(tester);
     await tester.tap(_tabLabel(_l10n.shellNavBudget));

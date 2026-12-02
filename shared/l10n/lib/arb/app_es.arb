@@ -627,5 +627,183 @@
         "example": "Ocio y salidas superó su tope por $ 30.000"
       }
     }
+  },
+  "recurringMonthOverline": "{month}",
+  "@recurringMonthOverline": {
+    "description": "Small line above the Gastos fijos title: the month shown, e.g. 'noviembre 2026'. The screen capitalizes the first letter.",
+    "placeholders": {
+      "month": {
+        "type": "DateTime",
+        "format": "LLLL y",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "recurringAddAction": "Agregar",
+  "@recurringAddAction": {
+    "description": "Green text action next to the Gastos fijos title that opens the new fixed expense form."
+  },
+  "recurringTabPending": "Pendientes",
+  "@recurringTabPending": {
+    "description": "Tab with the fixed expenses still to pay this month."
+  },
+  "recurringTabPaid": "Pagados",
+  "@recurringTabPaid": {
+    "description": "Tab with the fixed expenses paid this month."
+  },
+  "recurringUpcomingLabel": "Próximos pagos",
+  "@recurringUpcomingLabel": {
+    "description": "Summary label on the Pendientes tab: the usual amounts still to pay this month, overdue included."
+  },
+  "recurringPaidTotalLabel": "Pagado este mes",
+  "@recurringPaidTotalLabel": {
+    "description": "Summary label on the Pagados tab: what was really paid this month."
+  },
+  "recurringDueOn": "Vence el {date}",
+  "@recurringDueOn": {
+    "description": "Detail of a pending fixed expense, e.g. 'Vence el 12 de noviembre'.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMd"
+      }
+    }
+  },
+  "recurringDueToday": "Vence hoy",
+  "@recurringDueToday": {
+    "description": "Detail of a fixed expense due today. Screen readers also hear it as the status."
+  },
+  "recurringOverdueOn": "Venció el {date}",
+  "@recurringOverdueOn": {
+    "description": "Detail of an overdue fixed expense, e.g. 'Venció el 5 de noviembre'. Shown in red, but the words say it too.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMd"
+      }
+    }
+  },
+  "recurringPaidOn": "Pagado el {date}",
+  "@recurringPaidOn": {
+    "description": "Detail of a paid fixed expense: the day it was paid, e.g. 'Pagado el 3 de noviembre'.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMd"
+      }
+    }
+  },
+  "recurringMarkPaid": "Marcar pagado",
+  "@recurringMarkPaid": {
+    "description": "Button on a pending fixed expense card."
+  },
+  "recurringPaidBadge": "Pagado",
+  "@recurringPaidBadge": {
+    "description": "Label on a paid fixed expense card. Screen readers also hear it as the status."
+  },
+  "recurringUndo": "Deshacer",
+  "@recurringUndo": {
+    "description": "Button on a paid fixed expense card that takes the payment back, without asking."
+  },
+  "recurringMarkPaidSemantic": "Marcar pagado: {name}",
+  "@recurringMarkPaidSemantic": {
+    "description": "What screen readers hear for the Marcar pagado button of a card.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Arriendo"
+      }
+    }
+  },
+  "recurringUndoSemantic": "Deshacer pago: {name}",
+  "@recurringUndoSemantic": {
+    "description": "What screen readers hear for the Deshacer button of a card.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Arriendo"
+      }
+    }
+  },
+  "recurringUndoneAnnouncement": "Pago deshecho: {name}",
+  "@recurringUndoneAnnouncement": {
+    "description": "Screen reader announcement after a payment is undone and its card moves back to Pendientes.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Arriendo"
+      }
+    }
+  },
+  "recurringStatusPending": "Pendiente",
+  "@recurringStatusPending": {
+    "description": "Status screen readers hear for a fixed expense not due yet."
+  },
+  "recurringStatusOverdue": "Vencido",
+  "@recurringStatusOverdue": {
+    "description": "Status screen readers hear for an overdue fixed expense."
+  },
+  "recurringEmptyTitle": "Aún no tienes gastos fijos",
+  "@recurringEmptyTitle": {
+    "description": "Empty state title when there is no fixed expense for this month."
+  },
+  "recurringEmptyDescription": "Agrega los pagos que se repiten cada mes, como el arriendo o el internet, y márcalos cuando los pagues.",
+  "@recurringEmptyDescription": {
+    "description": "Empty state text when there is no fixed expense for this month."
+  },
+  "recurringEmptyAction": "Agregar gasto fijo",
+  "@recurringEmptyAction": {
+    "description": "Button of the empty state that opens the new fixed expense form."
+  },
+  "recurringAllPaidTitle": "Todo al día",
+  "@recurringAllPaidTitle": {
+    "description": "Empty Pendientes tab when every fixed expense of the month is paid."
+  },
+  "recurringAllPaidDescription": "Ya pagaste todos tus gastos fijos de {month}.",
+  "@recurringAllPaidDescription": {
+    "description": "Text under 'Todo al día', e.g. 'Ya pagaste todos tus gastos fijos de noviembre.'.",
+    "placeholders": {
+      "month": {
+        "type": "DateTime",
+        "format": "LLLL",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "recurringNoPaymentsTitle": "Aún no has pagado nada este mes",
+  "@recurringNoPaymentsTitle": {
+    "description": "Empty Pagados tab."
+  },
+  "recurringNoPaymentsDescription": "Cuando marques un gasto fijo como pagado, aparecerá aquí.",
+  "@recurringNoPaymentsDescription": {
+    "description": "Text of the empty Pagados tab."
+  },
+  "recurringLoadError": "No pudimos cargar tus gastos fijos. Intenta de nuevo.",
+  "@recurringLoadError": {
+    "description": "Shown when the fixed expenses of the month cannot be read."
+  },
+  "recurringMarkPaidError": "No se pudo marcar como pagado. Intenta de nuevo.",
+  "@recurringMarkPaidError": {
+    "description": "Snackbar when marking a fixed expense as paid fails."
+  },
+  "recurringUndoError": "No se pudo deshacer el pago. Intenta de nuevo.",
+  "@recurringUndoError": {
+    "description": "Snackbar when undoing a payment fails; the card stays in Pagados."
+  },
+  "recurringNewTitle": "Nuevo gasto fijo",
+  "@recurringNewTitle": {
+    "description": "Title of the new fixed expense screen."
+  },
+  "recurringNewOverline": "Gastos fijos",
+  "@recurringNewOverline": {
+    "description": "Small line above the new fixed expense title."
+  },
+  "recurringNewPlaceholder": "Muy pronto podrás crear tus gastos fijos aquí.",
+  "@recurringNewPlaceholder": {
+    "description": "Temporary text of the new fixed expense screen until its form exists."
+  },
+  "recurringNewCancel": "Cancelar",
+  "@recurringNewCancel": {
+    "description": "Action that closes the new fixed expense screen."
   }
 }

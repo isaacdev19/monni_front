@@ -5,6 +5,7 @@ import 'package:app/src/categories/categories_providers.dart';
 import 'package:app/src/clock/clock_providers.dart';
 import 'package:app/src/home/home_providers.dart';
 import 'package:app/src/monni_shell.dart';
+import 'package:app/src/recurring/recurring_providers.dart';
 import 'package:app/src/transactions/transactions_providers.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -55,6 +56,8 @@ final List<ShellTab> shellTabs = [
 ///                         marks "Movimientos" (Figma "Registrar")
 /// /budget/edit            full screen over the shell, no bar (Figma
 ///                         «Editar topes»)
+/// /recurring/new          full screen over the shell, no bar («Nuevo
+///                         gasto fijo»)
 /// ```
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -103,7 +106,22 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: recurringRoute,
-            builder: (context, state) => const RecurringScreen(),
+            builder: (context, state) => Consumer(
+              builder: (context, ref, _) {
+                final today = ref.watch(todayProvider);
+                final markPaid = ref.watch(markRecurringPaidProvider);
+                return RecurringScreen(
+                  watchMonth: ref.watch(watchRecurringMonthProvider),
+                  categories: ref.watch(categoryRepositoryProvider),
+                  // Until «Confirmar pago» exists, the usual amount.
+                  onMarkPaid: (item, month) =>
+                      markPaid(item: item, month: month, today: today()),
+                  undo: ref.watch(undoRecurringPaymentProvider),
+                  onOpenRoute: (route) => unawaited(context.push(route)),
+                  today: today,
+                );
+              },
+            ),
           ),
           GoRoute(
             path: newTransactionRoute,
@@ -117,6 +135,14 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
+      ),
+      // Full screen, over the shell, like «Editar topes». A placeholder
+      // until the form arrives.
+      GoRoute(
+        path: recurringNewRoute,
+        builder: (context, state) => RecurringNewScreen(
+          onDone: () => _back(context, to: recurringRoute),
+        ),
       ),
       // Full screen, over the shell: Figma 47:1292 has no bottom nav, and
       // nobody jumps to another tab with half-edited limits.
