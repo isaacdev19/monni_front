@@ -135,6 +135,26 @@ class ComponentsPage extends StatelessWidget {
                 onPressed: () {},
                 isLoading: true,
               ),
+              const SizedBox(height: 12),
+              MonniPrimaryButton(
+                label: 'Confirmar pago',
+                glyph: MonniIconGlyph.check,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniTextAction')),
+        _Padded(
+          Column(
+            children: [
+              MonniTextAction(label: 'Seguir editando', onPressed: () {}),
+              MonniTextAction(
+                label: 'Eliminar',
+                tone: MonniTextActionTone.danger,
+                onPressed: () {},
+              ),
+              const MonniTextAction(label: 'Deshabilitado', onPressed: null),
             ],
           ),
         ),
@@ -815,6 +835,202 @@ class ComponentsPage extends StatelessWidget {
             ),
           ),
         ),
+        const _Padded(SectionTitle('MonniCountTabs')),
+        _Padded(
+          Text('Tap to switch. The last one shows «99+».', style: caption),
+        ),
+        const _Padded(_CountTabsDemo(pending: 4, paid: 0)),
+        const SizedBox(height: 12),
+        const _Padded(_CountTabsDemo(pending: 2, paid: 2, initialIndex: 1)),
+        const SizedBox(height: 12),
+        const _Padded(_CountTabsDemo(pending: 120, paid: 7)),
+        const _Padded(SectionTitle('MonniHighlightCard')),
+        const _Padded(
+          Column(
+            children: [
+              MonniHighlightCard(
+                label: 'Próximos pagos',
+                value: r'$ 1.720.200',
+              ),
+              SizedBox(height: 12),
+              MonniHighlightCard(
+                label: 'Pagado este mes',
+                value: r'$ 1.339.900',
+              ),
+              SizedBox(height: 12),
+              MonniHighlightCard(
+                label: 'Próximos pagos',
+                value: r'$ 999.999.999.999',
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniFixedCard')),
+        _Padded(
+          Column(
+            children: [
+              for (final (status, name, detail, amount, glyph, tone) in [
+                (
+                  MonniFixedCardStatus.pending,
+                  'Energía',
+                  'Vence el 12 de noviembre',
+                  r'$ 142.300',
+                  MonniIconGlyph.bolt,
+                  MonniCategoryTone.yellow,
+                ),
+                (
+                  MonniFixedCardStatus.dueToday,
+                  'Internet hogar',
+                  'Vence hoy',
+                  r'$ 89.900',
+                  MonniIconGlyph.wifi,
+                  MonniCategoryTone.blue,
+                ),
+                (
+                  MonniFixedCardStatus.overdue,
+                  'Arriendo',
+                  'Venció el 5 de noviembre',
+                  r'$ 1.250.000',
+                  MonniIconGlyph.house,
+                  MonniCategoryTone.lilac,
+                ),
+                (
+                  MonniFixedCardStatus.paid,
+                  'Arriendo',
+                  'Pagado el 3 de noviembre',
+                  r'$ 1.250.000',
+                  MonniIconGlyph.house,
+                  MonniCategoryTone.lilac,
+                ),
+                (
+                  MonniFixedCardStatus.pending,
+                  'Medicina prepagada familiar con odontología incluida',
+                  'Vence el 15 de noviembre',
+                  r'$ 999.999.999.999',
+                  MonniIconGlyph.heart,
+                  MonniCategoryTone.coral,
+                ),
+              ]) ...[
+                MonniFixedCard(
+                  name: name,
+                  glyph: glyph,
+                  tone: tone,
+                  detail: detail,
+                  amount: amount,
+                  status: status,
+                  markPaidLabel: 'Marcar pagado',
+                  paidLabel: 'Pagado',
+                  undoLabel: 'Deshacer',
+                  onMarkPaid: () {},
+                  onUndo: () {},
+                  markPaidSemanticLabel: 'Marcar pagado: $name',
+                  undoSemanticLabel: 'Deshacer pago: $name',
+                ),
+                const SizedBox(height: 10),
+              ],
+              const MonniFixedCard(
+                name: 'Deshabilitado (guardando)',
+                glyph: MonniIconGlyph.receipt,
+                tone: MonniCategoryTone.green,
+                detail: 'Vence el 20 de noviembre',
+                amount: r'$ 50.000',
+                status: MonniFixedCardStatus.pending,
+                markPaidLabel: 'Marcar pagado',
+                paidLabel: 'Pagado',
+                undoLabel: 'Deshacer',
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniFormRow · placeholder y error')),
+        const _Padded(
+          MonniFormCard(
+            rows: [
+              MonniFormRow(
+                glyph: MonniIconGlyph.receipt,
+                label: 'Nombre',
+                value: null,
+                placeholder: 'Ej. Arriendo',
+              ),
+              MonniFormRow(
+                glyph: MonniIconGlyph.receipt,
+                label: 'Nombre',
+                value: null,
+                placeholder: 'Ej. Arriendo',
+                errorText: 'Escribe un nombre',
+              ),
+              MonniFormRow(
+                glyph: MonniIconGlyph.calendar,
+                label: 'Día del mes',
+                value: '32',
+                errorText: 'Escribe un día entre 1 y 31',
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _Padded(
+          MonniFormCard(
+            rows: [
+              MonniFormRow(
+                glyph: MonniIconGlyph.house,
+                label: 'Categoría',
+                value: 'Hogar',
+                trailing: MonniFormRow.chevron(),
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniAmountBox')),
+        const _Padded(_AmountBoxDemo()),
+        const _Padded(SectionTitle('MonniConfirmPaymentSheet')),
+        _Padded(
+          Text(
+            'Inline, then in a real sheet. Toggle the switch to see the '
+            'adjusted state.',
+            style: caption,
+          ),
+        ),
+        const _Padded(_PaymentSheetDemo()),
+        const SizedBox(height: 12),
+        _Padded(
+          Builder(
+            builder: (context) => MonniPrimaryButton(
+              label: 'Abrir «Confirmar pago»',
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (sheetContext) => Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+                  ),
+                  child: _PaymentSheetDemo(
+                    onClose: () => Navigator.of(sheetContext).pop(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const _Padded(SectionTitle('MonniConfirmDialog')),
+        _Padded(
+          Builder(
+            builder: (context) => MonniPrimaryButton(
+              label: 'Abrir «¿Eliminar este gasto fijo?»',
+              onPressed: () => MonniConfirmDialog.show(
+                context,
+                title: '¿Eliminar este gasto fijo?',
+                message:
+                    'Dejará de aparecer cada mes. Los pagos que ya '
+                    'registraste se conservan en Movimientos.',
+                confirmLabel: 'Eliminar',
+                cancelLabel: 'Cancelar',
+              ),
+            ),
+          ),
+        ),
         const _Padded(SectionTitle('MonniTotalRow')),
         const _Padded(
           Column(
@@ -1036,4 +1252,115 @@ class _LimitsDemoState extends State<_LimitsDemo> {
       ],
     );
   }
+}
+
+/// The selected tab lives here, in the example: the tabs are stateless.
+class _CountTabsDemo extends StatefulWidget {
+  const _CountTabsDemo({
+    required this.pending,
+    required this.paid,
+    this.initialIndex = 0,
+  });
+
+  final int pending;
+  final int paid;
+  final int initialIndex;
+
+  @override
+  State<_CountTabsDemo> createState() => _CountTabsDemoState();
+}
+
+class _CountTabsDemoState extends State<_CountTabsDemo> {
+  late int _index = widget.initialIndex;
+
+  @override
+  Widget build(BuildContext context) => MonniCountTabs(
+    tabs: [
+      MonniCountTab(label: 'Pendientes', count: widget.pending),
+      MonniCountTab(label: 'Pagados', count: widget.paid),
+    ],
+    selectedIndex: _index,
+    onChanged: (index) => setState(() => _index = index),
+  );
+}
+
+class _AmountBoxDemo extends StatefulWidget {
+  const _AmountBoxDemo();
+
+  @override
+  State<_AmountBoxDemo> createState() => _AmountBoxDemoState();
+}
+
+class _AmountBoxDemoState extends State<_AmountBoxDemo> {
+  final _filled = TextEditingController(text: '1.300.000');
+  final _empty = TextEditingController();
+
+  @override
+  void dispose() {
+    _filled.dispose();
+    _empty.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      MonniAmountBox(
+        label: 'Valor pagado este mes',
+        currencySymbol: r'$',
+        controller: _filled,
+        helper: r'Tu valor habitual seguirá siendo $ 1.250.000.',
+      ),
+      const SizedBox(height: 12),
+      MonniAmountBox(
+        label: 'Valor pagado este mes',
+        currencySymbol: r'$',
+        controller: _empty,
+        errorText: 'Escribe un valor mayor a 0',
+      ),
+    ],
+  );
+}
+
+/// The switch and the field's text live here, as in a feature screen.
+class _PaymentSheetDemo extends StatefulWidget {
+  const _PaymentSheetDemo({this.onClose});
+
+  final VoidCallback? onClose;
+
+  @override
+  State<_PaymentSheetDemo> createState() => _PaymentSheetDemoState();
+}
+
+class _PaymentSheetDemoState extends State<_PaymentSheetDemo> {
+  final _amount = TextEditingController(text: '1.300.000');
+  bool _changed = false;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MonniConfirmPaymentSheet(
+    overline: 'Confirmar pago de',
+    title: 'Arriendo',
+    usualLabel: 'Valor habitual',
+    usualAmount: r'$ 1.250.000',
+    changedLabel: '¿El valor cambió este mes?',
+    changedHelp: 'El cambio se aplicará solo a noviembre.',
+    changed: _changed,
+    onChangedToggle: (value) => setState(() => _changed = value),
+    amountField: MonniAmountBox(
+      label: 'Valor pagado este mes',
+      currencySymbol: r'$',
+      controller: _amount,
+      helper: r'Tu valor habitual seguirá siendo $ 1.250.000.',
+    ),
+    confirmLabel: 'Confirmar pago',
+    onConfirm: widget.onClose ?? () {},
+    closeLabel: 'Cerrar',
+    onClose: widget.onClose ?? () {},
+  );
 }

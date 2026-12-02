@@ -1,4 +1,5 @@
 import 'package:design_system/src/atoms/monni_primary_button.dart';
+import 'package:design_system/src/atoms/monni_text_action.dart';
 import 'package:design_system/src/foundations/monni_colors.dart';
 import 'package:design_system/src/foundations/monni_typography.dart';
 import 'package:design_system/src/organisms/monni_bottom_sheet.dart';
@@ -90,26 +91,7 @@ class MonniConfirmSheet extends StatelessWidget {
             ],
             MonniPrimaryButton(label: confirmLabel, onPressed: onConfirm),
             const SizedBox(height: 4),
-            Semantics(
-              button: true,
-              label: cancelLabel,
-              excludeSemantics: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onCancel,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  child: Text(
-                    cancelLabel,
-                    textAlign: TextAlign.center,
-                    style: MonniTypography.labelMd.copyWith(
-                      fontSize: 13,
-                      color: colors.brand.green,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            MonniTextAction(label: cancelLabel, onPressed: onCancel),
           ],
         ),
       ),
