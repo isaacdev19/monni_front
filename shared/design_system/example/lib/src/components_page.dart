@@ -779,6 +779,7 @@ class ComponentsPage extends StatelessWidget {
               MonniBudgetAlert(
                 level: MonniBudgetAlertLevel.exceeded,
                 message: r'Ocio y salidas superó su tope por $ 30.000',
+                semanticLabel: r'Tope superado: Ocio y salidas superó su tope por $ 30.000',
               ),
             ],
           ),

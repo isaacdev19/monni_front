@@ -227,20 +227,30 @@ class _BudgetScreenState extends State<BudgetScreen>
     );
   }
 
+  /// Coral with the amount over, or yellow with the share used («llegó a
+  /// su tope» right at 100 %). Screen readers hear a prefix that tells it
+  /// is an alert.
   Widget _alert(BudgetUsage usage, AppLocalizations l10n) {
     final name = _nameOf(usage.categoryId, l10n);
-    return usage.status == BudgetStatus.exceeded
-        ? MonniBudgetAlert(
-            level: MonniBudgetAlertLevel.exceeded,
-            message: l10n.budgetAlertExceeded(
-              name,
-              _money.format(usage.overBy),
-            ),
-          )
-        : MonniBudgetAlert(
-            level: MonniBudgetAlertLevel.near,
-            message: l10n.budgetAlertNear(name, _percent(usage, l10n)),
-          );
+    if (usage.status == BudgetStatus.exceeded) {
+      final message = l10n.budgetAlertExceeded(
+        name,
+        _money.format(usage.overBy),
+      );
+      return MonniBudgetAlert(
+        level: MonniBudgetAlertLevel.exceeded,
+        message: message,
+        semanticLabel: l10n.budgetAlertExceededSemantic(message),
+      );
+    }
+    final message = usage.spent == usage.limit
+        ? l10n.budgetAlertAtLimit(name)
+        : l10n.budgetAlertNear(name, _percent(usage, l10n));
+    return MonniBudgetAlert(
+      level: MonniBudgetAlertLevel.near,
+      message: message,
+      semanticLabel: l10n.budgetAlertNearSemantic(message),
+    );
   }
 
   List<Widget> _rows(BudgetOverview overview, AppLocalizations l10n) {
