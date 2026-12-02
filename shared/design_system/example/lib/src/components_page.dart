@@ -291,6 +291,14 @@ class ComponentsPage extends StatelessWidget {
             ],
           ),
         ),
+        _Padded(
+          MonniPageHeader(
+            overline: 'Noviembre 2026',
+            title: 'Editar topes',
+            trailingActionLabel: 'Cancelar',
+            onTrailingAction: () {},
+          ),
+        ),
         const _Padded(SectionTitle('MonniDayHeader')),
         const _Padded(
           Column(
@@ -578,6 +586,228 @@ class ComponentsPage extends StatelessWidget {
                 title: 'Aún no hay movimientos',
                 description: 'Usa el botón Registrar para agregar el primero.',
               ),
+              const SizedBox(height: 16),
+              MonniEmptyState(
+                glyph: MonniIconGlyph.chart,
+                title: 'Aún no tienes un presupuesto',
+                description:
+                    'Define cuánto quieres gastar en cada categoría este mes '
+                    'y sigue tu avance.',
+                actionLabel: 'Crear presupuesto',
+                onAction: () {},
+                actionStyle: MonniEmptyStateAction.primary,
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniProgressBar')),
+        const _Padded(
+          Column(
+            children: [
+              MonniProgressBar(value: 0.61, tone: MonniProgressTone.ok),
+              SizedBox(height: 12),
+              MonniProgressBar(value: 0.91, tone: MonniProgressTone.warn),
+              SizedBox(height: 12),
+              MonniProgressBar(value: 1.09, tone: MonniProgressTone.over),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniProgressDonut')),
+        _Padded(
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: c.brand.greenCard,
+              borderRadius: BorderRadius.circular(23),
+            ),
+            child: const Padding(
+              padding: EdgeInsets.all(16),
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  MonniProgressDonut(
+                    value: 0,
+                    label: '0',
+                    suffix: '%',
+                    tone: MonniDonutTone.normal,
+                    semanticLabel: '0 % del presupuesto usado',
+                  ),
+                  MonniProgressDonut(
+                    value: 0.68,
+                    label: '68',
+                    suffix: '%',
+                    tone: MonniDonutTone.normal,
+                    semanticLabel: '68 % del presupuesto usado',
+                  ),
+                  MonniProgressDonut(
+                    value: 0.91,
+                    label: '91',
+                    suffix: '%',
+                    tone: MonniDonutTone.near,
+                    semanticLabel: '91 % del presupuesto usado',
+                  ),
+                  MonniProgressDonut(
+                    value: 1.12,
+                    label: '112',
+                    suffix: '%',
+                    tone: MonniDonutTone.over,
+                    semanticLabel: '112 % del presupuesto usado',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const _Padded(SectionTitle('MonniBudgetSummaryCard')),
+        const _Padded(
+          Column(
+            children: [
+              MonniBudgetSummaryCard(
+                availableLabel: 'Disponible para gastar',
+                available: r'$ 791.000',
+                spentLabel: 'Gastado',
+                spent: r'$ 1.709.000',
+                limitLabel: 'Presupuesto',
+                limit: r'$ 2.500.000',
+                progress: 0.68,
+                percentLabel: '68',
+                percentSuffix: '%',
+                donutTone: MonniDonutTone.normal,
+                donutSemanticLabel: '68 % del presupuesto usado',
+              ),
+              SizedBox(height: 16),
+              MonniBudgetSummaryCard(
+                availableLabel: 'Disponible para gastar · mes nuevo',
+                available: r'$ 2.500.000',
+                spentLabel: 'Gastado',
+                spent: r'$ 0',
+                limitLabel: 'Presupuesto',
+                limit: r'$ 2.500.000',
+                progress: 0,
+                percentLabel: '0',
+                percentSuffix: '%',
+                donutTone: MonniDonutTone.normal,
+                donutSemanticLabel: '0 % del presupuesto usado',
+              ),
+              SizedBox(height: 16),
+              MonniBudgetSummaryCard(
+                availableLabel: 'Disponible para gastar · casi al límite',
+                available: r'$ 225.000',
+                spentLabel: 'Gastado',
+                spent: r'$ 2.275.000',
+                limitLabel: 'Presupuesto',
+                limit: r'$ 2.500.000',
+                progress: 0.91,
+                percentLabel: '91',
+                percentSuffix: '%',
+                donutTone: MonniDonutTone.near,
+                donutSemanticLabel: '91 % del presupuesto usado',
+              ),
+              SizedBox(height: 16),
+              MonniBudgetSummaryCard(
+                availableLabel: 'Disponible para gastar · excedido',
+                available: r'− $ 300.000',
+                spentLabel: 'Gastado',
+                spent: r'$ 2.800.000',
+                limitLabel: 'Presupuesto',
+                limit: r'$ 2.500.000',
+                progress: 1.12,
+                percentLabel: '112',
+                percentSuffix: '%',
+                donutTone: MonniDonutTone.over,
+                donutSemanticLabel: '112 % del presupuesto usado',
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniBudgetRow')),
+        const _Padded(
+          Column(
+            children: [
+              MonniBudgetRow(
+                name: 'Alimentación',
+                glyph: MonniIconGlyph.cart,
+                tone: MonniCategoryTone.mint,
+                status: MonniBudgetStatus.normal,
+                percentLabel: '70%',
+                progress: 0.7,
+                spentLabel: r'$ 452.000',
+                limitLabel: r'de $ 650.000',
+              ),
+              MonniBudgetRow(
+                name: 'Transporte',
+                glyph: MonniIconGlyph.car,
+                tone: MonniCategoryTone.yellow,
+                status: MonniBudgetStatus.nearLimit,
+                percentLabel: '91%',
+                progress: 0.91,
+                spentLabel: r'$ 273.000',
+                limitLabel: r'de $ 300.000',
+              ),
+              MonniBudgetRow(
+                name: 'Ocio y salidas',
+                glyph: MonniIconGlyph.coffee,
+                tone: MonniCategoryTone.coral,
+                status: MonniBudgetStatus.exceeded,
+                percentLabel: '109%',
+                progress: 1.09,
+                spentLabel: r'$ 380.000',
+                limitLabel: r'de $ 350.000',
+              ),
+              MonniBudgetRow(
+                name: 'Salud',
+                glyph: MonniIconGlyph.heart,
+                tone: MonniCategoryTone.lilac,
+                status: MonniBudgetStatus.noLimit,
+                spentLabel: r'$ 85.000',
+                limitLabel: 'sin tope',
+                showDivider: false,
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniBudgetAlert')),
+        const _Padded(
+          Column(
+            children: [
+              MonniBudgetAlert(
+                level: MonniBudgetAlertLevel.near,
+                message: 'Transporte va en 91% de su tope',
+              ),
+              SizedBox(height: 8),
+              MonniBudgetAlert(
+                level: MonniBudgetAlertLevel.exceeded,
+                message: r'Ocio y salidas superó su tope por $ 30.000',
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniNotice')),
+        const _Padded(
+          MonniNotice(
+            title: 'Copiamos tu presupuesto de noviembre',
+            description: 'Puedes ajustar los topes cuando quieras con Editar.',
+          ),
+        ),
+        const _Padded(SectionTitle('MonniLimitField · MonniLimitRow')),
+        _Padded(
+          Text(
+            'Tap a field to see it focused. Transporte starts at 0 to show '
+            'the error.',
+            style: caption,
+          ),
+        ),
+        const _Padded(_LimitsDemo()),
+        const _Padded(SectionTitle('MonniTotalRow')),
+        const _Padded(
+          Column(
+            children: [
+              MonniTotalRow(label: 'Presupuesto total', value: r'$ 2.500.000'),
+              SizedBox(height: 12),
+              MonniTotalRow(
+                label: 'Presupuesto total',
+                value: r'$ 999.999.999.999',
+              ),
             ],
           ),
         ),
@@ -716,4 +946,86 @@ class _FormDemoState extends State<_FormDemo> {
       ),
     ],
   );
+}
+
+/// The limit rows of «Editar topes» (Figma 47:1292 and 47:1396). The page
+/// owns the controllers and focus nodes, as the real screen will.
+class _LimitsDemo extends StatefulWidget {
+  const _LimitsDemo();
+
+  @override
+  State<_LimitsDemo> createState() => _LimitsDemoState();
+}
+
+class _LimitsDemoState extends State<_LimitsDemo> {
+  static const _rows = [
+    ('Alimentación', MonniIconGlyph.cart, MonniCategoryTone.mint, '650.000'),
+    ('Transporte', MonniIconGlyph.car, MonniCategoryTone.yellow, '0'),
+    (
+      'Ocio y salidas',
+      MonniIconGlyph.coffee,
+      MonniCategoryTone.coral,
+      '350.000',
+    ),
+    ('Hogar', MonniIconGlyph.house, MonniCategoryTone.mint, '800.000'),
+    ('Educación', MonniIconGlyph.book, MonniCategoryTone.green, '400.000'),
+    ('Salud', MonniIconGlyph.heart, MonniCategoryTone.lilac, ''),
+  ];
+
+  late final _controllers = [
+    for (final row in _rows) TextEditingController(text: row.$4),
+  ];
+  late final _focusNodes = [for (final _ in _rows) FocusNode()];
+
+  @override
+  void initState() {
+    super.initState();
+    for (final controller in _controllers) {
+      controller.addListener(() => setState(() {}));
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _controllers) {
+      controller.dispose();
+    }
+    for (final node in _focusNodes) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MonniColors.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.bg.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: c.border.card),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Column(
+          children: [
+            for (final (index, (name, glyph, tone, _)) in _rows.indexed)
+              MonniLimitRow(
+                name: name,
+                glyph: glyph,
+                tone: tone,
+                controller: _controllers[index],
+                focusNode: _focusNodes[index],
+                prefix: r'$',
+                placeholder: 'Sin tope',
+                errorText: _controllers[index].text == '0'
+                    ? 'Escribe un monto mayor a 0'
+                    : null,
+                showDivider: index < _rows.length - 1,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

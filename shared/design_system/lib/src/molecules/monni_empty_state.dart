@@ -1,14 +1,26 @@
 import 'package:design_system/src/atoms/monni_icon.dart';
+import 'package:design_system/src/atoms/monni_primary_button.dart';
 import 'package:design_system/src/foundations/monni_colors.dart';
 import 'package:design_system/src/foundations/monni_shadow_theme.dart';
 import 'package:design_system/src/foundations/monni_typography.dart';
 import 'package:flutter/widgets.dart';
 
+/// How the action of a [MonniEmptyState] looks.
+enum MonniEmptyStateAction {
+  /// Small green-soft pill, e.g. «Ver todos» on Movimientos.
+  pill,
+
+  /// The full primary button, 280 wide, e.g. «Crear presupuesto» (Figma
+  /// 47:901).
+  primary,
+}
+
 /// White card shown when a list has nothing to show: an icon, a title, a
 /// short description and, optionally, an action (Figma "Estado vacío" on
 /// Movimientos).
 ///
-/// The action shows only when both [actionLabel] and [onAction] are given.
+/// The action shows only when both [actionLabel] and [onAction] are given;
+/// [actionStyle] picks how it looks.
 class MonniEmptyState extends StatelessWidget {
   /// Creates the empty state.
   const MonniEmptyState({
@@ -17,6 +29,7 @@ class MonniEmptyState extends StatelessWidget {
     this.glyph = MonniIconGlyph.receipt,
     this.actionLabel,
     this.onAction,
+    this.actionStyle = MonniEmptyStateAction.pill,
     super.key,
   });
 
@@ -35,6 +48,12 @@ class MonniEmptyState extends StatelessWidget {
   /// Called when the action is tapped.
   final VoidCallback? onAction;
 
+  /// Pill or primary button.
+  final MonniEmptyStateAction actionStyle;
+
+  /// Largest width of the primary action.
+  static const double primaryActionWidth = 280;
+
   @override
   Widget build(BuildContext context) {
     final colors = MonniColors.of(context);
@@ -42,7 +61,16 @@ class MonniEmptyState extends StatelessWidget {
     final onTap = onAction;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        32,
+        24,
+        label != null &&
+                onTap != null &&
+                actionStyle == MonniEmptyStateAction.primary
+            ? 28
+            : 32,
+      ),
       decoration: BoxDecoration(
         color: colors.bg.surface,
         borderRadius: BorderRadius.circular(20),
@@ -87,7 +115,16 @@ class MonniEmptyState extends StatelessWidget {
               ),
             ),
           ),
-          if (label != null && onTap != null) ...[
+          if (label != null &&
+              onTap != null &&
+              actionStyle == MonniEmptyStateAction.primary) ...[
+            const SizedBox(height: 12),
+            // 280 wide, or narrower on a small phone.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: primaryActionWidth),
+              child: MonniPrimaryButton(label: label, onPressed: onTap),
+            ),
+          ] else if (label != null && onTap != null) ...[
             const SizedBox(height: 12),
             Semantics(
               button: true,

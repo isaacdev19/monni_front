@@ -105,4 +105,60 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  group('primary action (Presupuesto, Figma 47:901)', () {
+    Future<void> pumpPrimary(
+      WidgetTester tester, {
+      double width = 346,
+      VoidCallback? onAction,
+    }) => pumpThemed(
+      tester,
+      SizedBox(
+        width: width,
+        child: MonniEmptyState(
+          glyph: MonniIconGlyph.chart,
+          title: 'Aún no tienes un presupuesto',
+          description:
+              'Define cuánto quieres gastar en cada categoría este mes y '
+              'sigue tu avance.',
+          actionLabel: 'Crear presupuesto',
+          onAction: onAction ?? () {},
+          actionStyle: MonniEmptyStateAction.primary,
+        ),
+      ),
+    );
+
+    testWidgets('is the 280 px primary button and reports taps', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpPrimary(tester, onAction: () => taps++);
+
+      final button = find.byType(MonniPrimaryButton);
+      expect(button, findsOneWidget);
+      expect(
+        tester.widget<MonniPrimaryButton>(button).label,
+        'Crear presupuesto',
+      );
+      expect(tester.getSize(button).width, MonniEmptyState.primaryActionWidth);
+      await tester.tap(button);
+      expect(taps, 1);
+    });
+
+    testWidgets('narrower on a small phone, without overflow', (tester) async {
+      await pumpPrimary(tester, width: 276);
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byType(MonniPrimaryButton)).width,
+        lessThan(MonniEmptyState.primaryActionWidth),
+      );
+    });
+
+    testWidgets('the pill stays the default', (tester) async {
+      await _pump(tester, actionLabel: 'Ver todos', onAction: () {});
+
+      expect(find.byType(MonniPrimaryButton), findsNothing);
+    });
+  });
 }

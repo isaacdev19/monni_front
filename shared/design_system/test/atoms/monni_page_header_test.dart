@@ -84,4 +84,61 @@ void main() {
     expect(value.style!.fontSize, greaterThanOrEqualTo(11));
     expect(tester.takeException(), isNull);
   });
+
+  group('trailing action (Editar topes, Figma 47:1293)', () {
+    Future<void> pumpAction(WidgetTester tester, VoidCallback onTap) =>
+        pumpThemed(
+          tester,
+          SizedBox(
+            width: 346,
+            child: MonniPageHeader(
+              overline: 'Noviembre 2026',
+              title: 'Editar topes',
+              trailingActionLabel: 'Cancelar',
+              onTrailingAction: onTap,
+            ),
+          ),
+        );
+
+    testWidgets('green "Cancelar" on the right that reports taps', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpAction(tester, () => taps++);
+
+      final text = tester.widget<Text>(find.text('Cancelar'));
+      expect(text.style!.color, colors.brand.green);
+      expect(text.style!.fontWeight, FontWeight.w600);
+      expect(
+        tester.getRect(find.text('Cancelar')).right,
+        closeTo(tester.getRect(find.byType(MonniPageHeader)).right, 0.5),
+      );
+      await tester.tap(find.text('Cancelar'));
+      expect(taps, 1);
+    });
+
+    testWidgets('reads as a button', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpAction(tester, () {});
+
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Cancelar')),
+        isSemantics(isButton: true),
+      );
+      handle.dispose();
+    });
+
+    test('a value and an action together are not allowed', () {
+      expect(
+        () => MonniPageHeader(
+          overline: 'x',
+          title: 'y',
+          trailingValue: r'$ 1',
+          trailingActionLabel: 'Cancelar',
+          onTrailingAction: () {},
+        ),
+        throwsAssertionError,
+      );
+    });
+  });
 }

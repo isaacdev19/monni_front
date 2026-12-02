@@ -91,6 +91,53 @@ void main() {
         colors.brand.coralSoft,
         colors.brand.greenCard,
       ),
+      // Presupuesto (Sprint 4).
+      'text/primary on tone/yellow-bg (alert near)': (
+        colors.text.primary,
+        colors.tone.yellow.bg,
+      ),
+      'text/primary on brand/coral-soft (alert exceeded)': (
+        colors.text.primary,
+        colors.brand.coralSoft,
+      ),
+      'text/primary on brand/green-soft (notice title)': (
+        colors.text.primary,
+        colors.brand.greenSoft,
+      ),
+      'text/icon on brand/green-soft (notice description)': (
+        colors.text.icon,
+        colors.brand.greenSoft,
+      ),
+      'text/primary on bg/field-icon (limit field)': (
+        colors.text.primary,
+        colors.bg.fieldIcon,
+      ),
+      // Figma's text/tertiary is 4.26:1 here, so the placeholder uses
+      // text/secondary.
+      'text/secondary on bg/field-icon (limit placeholder)': (
+        colors.text.secondary,
+        colors.bg.fieldIcon,
+      ),
+      'status/danger-text on bg/surface (limit error)': (
+        colors.status.dangerText,
+        colors.bg.surface,
+      ),
+      'text/secondary on bg/surface (budget row)': (
+        colors.text.secondary,
+        colors.bg.surface,
+      ),
+      'text/tertiary on bg/surface (budget row limit)': (
+        colors.text.tertiary,
+        colors.bg.surface,
+      ),
+      'status/danger-text on bg/surface (budget row exceeded)': (
+        colors.status.dangerText,
+        colors.bg.surface,
+      ),
+      'text/inverse on brand/green-card (donut, totals)': (
+        colors.text.inverse,
+        colors.brand.greenCard,
+      ),
     };
 
     for (final MapEntry(key: name, value: (text, background))
