@@ -8,3 +8,4 @@ export 'src/entries/entry_kind.dart';
 export 'src/money/money.dart';
 export 'src/money/money_format.dart';
 export 'src/numbers/percent_format.dart';
+export 'src/streams/combine_latest.dart';
