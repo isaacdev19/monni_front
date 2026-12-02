@@ -14,6 +14,7 @@ Future<void> _pump(
   double progress = 0.68,
   String percent = '68',
   MonniDonutTone tone = MonniDonutTone.normal,
+  MonniSummaryTone availableTone = MonniSummaryTone.positive,
   double width = 346,
 }) => pumpThemed(
   tester,
@@ -31,6 +32,7 @@ Future<void> _pump(
       percentSuffix: '%',
       donutTone: tone,
       donutSemanticLabel: '$percent % del presupuesto usado',
+      availableTone: availableTone,
     ),
   ),
 );
@@ -124,6 +126,24 @@ void main() {
     expect(_painter(tester).sweep, 1);
     expect(_painter(tester).arc, colors.status.over);
     expect(_donut(tester).label, '112');
+  });
+
+  testWidgets('a negative available is coral-soft, as on Inicio', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      available: r'− $ 300.000',
+      progress: 1.12,
+      percent: '112',
+      tone: MonniDonutTone.over,
+      availableTone: MonniSummaryTone.negative,
+    );
+
+    expect(
+      tester.widget<Text>(find.text(r'− $ 300.000')).style!.color,
+      colors.brand.coralSoft,
+    );
   });
 
   testWidgets('long amounts shrink and nothing overflows', (tester) async {

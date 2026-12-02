@@ -273,6 +273,27 @@ void main() {
     expect(find.text(_l10n.homeSeeAll), findsOneWidget);
   });
 
+  testWidgets('«Crear presupuesto» opens /budget/edit with Presupuesto '
+      'marked, and «Cancelar» comes back', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(_tabLabel(_l10n.shellNavBudget));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(_l10n.budgetEmptyAction));
+    await tester.pumpAndSettle();
+
+    expect(_location(tester), budgetEditRoute);
+    expect(find.byType(BudgetEditScreen), findsOneWidget);
+    expect(_selectedIndex(tester), 2);
+
+    await tester.tap(find.text(_l10n.budgetEditCancel));
+    await tester.pumpAndSettle();
+
+    expect(_location(tester), budgetRoute);
+    expect(find.byType(BudgetScreen), findsOneWidget);
+  });
+
   testWidgets('"+" is labelled from the ARB', (tester) async {
     await _pumpApp(tester);
 

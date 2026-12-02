@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:app/src/budget/budget_providers.dart';
 import 'package:app/src/categories/categories_providers.dart';
 import 'package:app/src/clock/clock_providers.dart';
 import 'package:app/src/home/home_providers.dart';
@@ -87,7 +90,20 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: budgetRoute,
-            builder: (context, state) => const BudgetScreen(),
+            builder: (context, state) => Consumer(
+              builder: (context, ref, _) => BudgetScreen(
+                overview: ref.watch(watchBudgetOverviewProvider),
+                categories: ref.watch(categoryRepositoryProvider),
+                onOpenRoute: (route) => unawaited(context.push(route)),
+                today: ref.watch(todayProvider),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: budgetEditRoute,
+            builder: (context, state) => BudgetEditScreen(
+              onCancel: () => _back(context, to: budgetRoute),
+            ),
           ),
           GoRoute(
             path: recurringRoute,
@@ -119,5 +135,15 @@ void _closeNewTransaction(BuildContext context) {
     context.pop();
   } else {
     context.go(transactionsRoute);
+  }
+}
+
+/// Back to where the user came from; with nothing to go back to (a deep
+/// link), to [to].
+void _back(BuildContext context, {required String to}) {
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go(to);
   }
 }

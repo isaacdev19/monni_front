@@ -3,6 +3,8 @@ import 'package:design_system/src/foundations/monni_colors.dart';
 import 'package:design_system/src/foundations/monni_fitted_text.dart';
 import 'package:design_system/src/foundations/monni_shadow_theme.dart';
 import 'package:design_system/src/foundations/monni_typography.dart';
+import 'package:design_system/src/organisms/monni_summary_card.dart'
+    show MonniSummaryTone;
 import 'package:flutter/widgets.dart';
 
 /// Green card at the top of Presupuesto: what is left to spend, a donut of
@@ -22,6 +24,7 @@ class MonniBudgetSummaryCard extends StatelessWidget {
     required this.percentSuffix,
     required this.donutTone,
     required this.donutSemanticLabel,
+    this.availableTone = MonniSummaryTone.positive,
     super.key,
   });
 
@@ -31,8 +34,11 @@ class MonniBudgetSummaryCard extends StatelessWidget {
   /// Text above the big amount, e.g. "Disponible para gastar".
   final String availableLabel;
 
-  /// What is left, already formatted, e.g. "$ 791.000".
+  /// What is left, already formatted, e.g. "$ 791.000" or "− $ 300.000".
   final String available;
+
+  /// White, or coral-soft when [available] is negative (as on Inicio).
+  final MonniSummaryTone availableTone;
 
   /// Label of the spent total, e.g. "Gastado".
   final String spentLabel;
@@ -96,7 +102,11 @@ class MonniBudgetSummaryCard extends StatelessWidget {
                           available,
                           minFontSize: minAvailableFontSize,
                           style: MonniTypography.displayBudget.copyWith(
-                            color: inverse,
+                            color: switch (availableTone) {
+                              MonniSummaryTone.positive => inverse,
+                              MonniSummaryTone.negative =>
+                                colors.brand.coralSoft,
+                            },
                           ),
                         ),
                       ],

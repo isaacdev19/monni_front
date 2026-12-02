@@ -16,7 +16,6 @@ export 'src/domain/budget_usage.dart';
 export 'src/domain/month_pace.dart';
 export 'src/domain/prepare_month_budget.dart';
 export 'src/domain/watch_budget_overview.dart';
+export 'src/ui/budget_edit_screen.dart';
+export 'src/ui/budget_routes.dart';
 export 'src/ui/budget_screen.dart';
-
-/// Route of the budget tab.
-const String budgetRoute = '/budget';
