@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:monni_recurring/src/domain/recurring_item.dart';
+import 'package:monni_recurring/src/domain/recurring_rules.dart';
 import 'package:monni_recurring/src/domain/recurring_status.dart';
 
 /// A fixed item in one month: its real due date and where it stands.
@@ -33,27 +34,10 @@ final class RecurringOccurrence {
     if (aOverdue != bOverdue) return aOverdue ? -1 : 1;
     final byDate = a.dueDate.compareTo(b.dueDate);
     if (byDate != 0) return byDate;
-    final byName = _nameKey(a.item.name).compareTo(_nameKey(b.item.name));
+    final byName = RecurringRules.nameKey(a.item.name)
+        .compareTo(RecurringRules.nameKey(b.item.name));
     if (byName != 0) return byName;
     return a.item.id.compareTo(b.item.id);
-  }
-
-  static const Map<String, String> _accents = {
-    'á': 'a',
-    'é': 'e',
-    'í': 'i',
-    'ó': 'o',
-    'ú': 'u',
-    'ü': 'u',
-  };
-
-  /// «Énfasis» → «enfasis». `ñ` stays: it is its own letter.
-  static String _nameKey(String name) {
-    final buffer = StringBuffer();
-    for (final char in name.trim().toLowerCase().split('')) {
-      buffer.write(_accents[char] ?? char);
-    }
-    return buffer.toString();
   }
 
   @override

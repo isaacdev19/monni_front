@@ -37,6 +37,25 @@ abstract final class RecurringRules {
   static String normalizeName(String raw) =>
       raw.trim().replaceAll(_spaces, ' ');
 
+  static const Map<String, String> _accents = {
+    'á': 'a',
+    'é': 'e',
+    'í': 'i',
+    'ó': 'o',
+    'ú': 'u',
+    'ü': 'u',
+  };
+
+  /// Key that sorts names without case or accents: «Énfasis» → «enfasis».
+  /// `ñ` stays: it is its own letter.
+  static String nameKey(String name) {
+    final buffer = StringBuffer();
+    for (final char in normalizeName(name).toLowerCase().split('')) {
+      buffer.write(_accents[char] ?? char);
+    }
+    return buffer.toString();
+  }
+
   /// Every rule [name], [amount], [dayOfMonth] and the month range break;
   /// empty when the item is valid. [name] is normalized first.
   static Set<RecurringProblem> check({

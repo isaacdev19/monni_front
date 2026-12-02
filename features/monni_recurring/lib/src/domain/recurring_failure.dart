@@ -31,3 +31,40 @@ final class RecurringItemNotFound extends RecurringFailure {
   @override
   String toString() => 'RecurringItemNotFound($id)';
 }
+
+/// The category does not exist or was deleted.
+final class RecurringCategoryNotFound extends RecurringFailure {
+  /// Creates the failure for [categoryId].
+  const RecurringCategoryNotFound(this.categoryId);
+
+  /// The category that was not found.
+  final String categoryId;
+
+  @override
+  String toString() => 'RecurringCategoryNotFound($categoryId)';
+}
+
+/// The category is an income one: fixed items are expenses in the MVP.
+final class RecurringCategoryNotExpense extends RecurringFailure {
+  /// Creates the failure for [categoryId].
+  const RecurringCategoryNotExpense(this.categoryId);
+
+  /// The income category.
+  final String categoryId;
+
+  @override
+  String toString() => 'RecurringCategoryNotExpense($categoryId)';
+}
+
+/// The category is archived: new items cannot use it, and an item cannot
+/// switch to it. An item that already had it keeps it.
+final class RecurringCategoryArchived extends RecurringFailure {
+  /// Creates the failure for [categoryId].
+  const RecurringCategoryArchived(this.categoryId);
+
+  /// The archived category.
+  final String categoryId;
+
+  @override
+  String toString() => 'RecurringCategoryArchived($categoryId)';
+}
