@@ -52,4 +52,18 @@ void main() {
       isFalse,
     );
   });
+
+  testWidgets('a 200% font on a narrow row wraps the label, no overflow', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await _pump(tester, width: 276);
+
+    // The test font is far wider than Space Grotesk, so the total may
+    // shrink to its floor here; what matters is that nothing overflows.
+    expect(tester.takeException(), isNull);
+    expect(find.text(r'$ 2.500.000'), findsOneWidget);
+  });
 }

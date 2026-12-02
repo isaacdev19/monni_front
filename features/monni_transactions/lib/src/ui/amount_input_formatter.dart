@@ -5,11 +5,17 @@ import 'package:flutter/services.dart';
 /// user types or pastes: `1344400` becomes `1.344.400`.
 ///
 /// No decimals: a pasted `1344400,50` keeps `1.344.400`. Leading zeros go
-/// away and a lone `0` leaves the field empty. Text with letters, or more
-/// than [maxDigits] digits, is rejected and the field keeps its old value.
+/// away and a lone `0` leaves the field empty, unless [keepZero]. Text with
+/// letters, or more than [maxDigits] digits, is rejected and the field
+/// keeps its old value.
 class AmountInputFormatter extends TextInputFormatter {
   /// Creates the formatter.
-  const AmountInputFormatter();
+  const AmountInputFormatter({this.keepZero = false});
+
+  /// Keeps a lone `0` in the field instead of emptying it, so a form can
+  /// show «Escribe un monto mayor a 0» (Editar topes). `05` still becomes
+  /// `5`.
+  final bool keepZero;
 
   /// Most digits accepted: 999.999.999.999 pesos.
   static const int maxDigits = 12;
@@ -20,13 +26,15 @@ class AmountInputFormatter extends TextInputFormatter {
   static final RegExp _leadingZeros = RegExp('^0+');
 
   /// The formatted text for [input], or null to reject it.
-  static String? formatText(String input) {
+  static String? formatText(String input, {bool keepZero = false}) {
     if (!_allowed.hasMatch(input)) return null;
     final whole = input.split(',').first;
     final digits = whole
         .replaceAll(_nonDigits, '')
         .replaceFirst(_leadingZeros, '');
-    if (digits.isEmpty) return '';
+    if (digits.isEmpty) {
+      return keepZero && whole.contains('0') ? '0' : '';
+    }
     if (digits.length > maxDigits) return null;
     return _format.formatNumber(Money(int.parse(digits)));
   }
@@ -42,7 +50,7 @@ class AmountInputFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final text = formatText(newValue.text);
+    final text = formatText(newValue.text, keepZero: keepZero);
     if (text == null) return oldValue;
     return TextEditingValue(
       text: text,

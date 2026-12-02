@@ -799,6 +799,21 @@ class ComponentsPage extends StatelessWidget {
           ),
         ),
         const _Padded(_LimitsDemo()),
+        const _Padded(SectionTitle('MonniConfirmSheet')),
+        _Padded(
+          Builder(
+            builder: (context) => MonniPrimaryButton(
+              label: 'Abrir «¿Descartar los cambios?»',
+              onPressed: () => MonniConfirmSheet.show(
+                context,
+                title: '¿Descartar los cambios?',
+                message: 'Los topes que escribiste no se guardan.',
+                confirmLabel: 'Descartar',
+                cancelLabel: 'Seguir editando',
+              ),
+            ),
+          ),
+        ),
         const _Padded(SectionTitle('MonniTotalRow')),
         const _Padded(
           Column(
@@ -999,34 +1014,25 @@ class _LimitsDemoState extends State<_LimitsDemo> {
 
   @override
   Widget build(BuildContext context) {
-    final c = MonniColors.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.bg.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: c.border.card),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Column(
-          children: [
-            for (final (index, (name, glyph, tone, _)) in _rows.indexed)
-              MonniLimitRow(
-                name: name,
-                glyph: glyph,
-                tone: tone,
-                controller: _controllers[index],
-                focusNode: _focusNodes[index],
-                prefix: r'$',
-                placeholder: 'Sin tope',
-                errorText: _controllers[index].text == '0'
-                    ? 'Escribe un monto mayor a 0'
-                    : null,
-                showDivider: index < _rows.length - 1,
-              ),
-          ],
-        ),
-      ),
+    return MonniListCard(
+      showDividers: false,
+      inset: MonniListCardInset.form,
+      rows: [
+        for (final (index, (name, glyph, tone, _)) in _rows.indexed)
+          MonniLimitRow(
+            name: name,
+            glyph: glyph,
+            tone: tone,
+            controller: _controllers[index],
+            focusNode: _focusNodes[index],
+            prefix: r'$',
+            placeholder: 'Sin tope',
+            errorText: _controllers[index].text == '0'
+                ? 'Escribe un monto mayor a 0'
+                : null,
+            showDivider: index < _rows.length - 1,
+          ),
+      ],
     );
   }
 }

@@ -53,6 +53,8 @@ final List<ShellTab> shellTabs = [
 /// ├── /recurring
 /// └── /transactions/new   pushed over the current tab; the bar stays and
 ///                         marks "Movimientos" (Figma "Registrar")
+/// /budget/edit            full screen over the shell, no bar (Figma
+///                         «Editar topes»)
 /// ```
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -100,12 +102,6 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
-            path: budgetEditRoute,
-            builder: (context, state) => BudgetEditScreen(
-              onCancel: () => _back(context, to: budgetRoute),
-            ),
-          ),
-          GoRoute(
             path: recurringRoute,
             builder: (context, state) => const RecurringScreen(),
           ),
@@ -121,6 +117,19 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
+      ),
+      // Full screen, over the shell: Figma 47:1292 has no bottom nav, and
+      // nobody jumps to another tab with half-edited limits.
+      GoRoute(
+        path: budgetEditRoute,
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => BudgetEditScreen(
+            budgets: ref.watch(budgetRepositoryProvider),
+            categories: ref.watch(categoryRepositoryProvider),
+            today: ref.watch(todayProvider),
+            onDone: () => _back(context, to: budgetRoute),
+          ),
+        ),
       ),
     ],
   );

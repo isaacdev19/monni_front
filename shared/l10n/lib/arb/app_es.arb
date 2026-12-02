@@ -531,5 +531,71 @@
   "budgetEditCancel": "Cancelar",
   "@budgetEditCancel": {
     "description": "Action on the edit-limits screen that leaves without saving."
+  },
+  "budgetEditTotalLabel": "Presupuesto total",
+  "@budgetEditTotalLabel": {
+    "description": "Label of the sum of the limits on Editar topes; it updates while typing."
+  },
+  "budgetEditHelp": "Deja el campo vacío si no quieres ponerle tope a una categoría.",
+  "@budgetEditHelp": {
+    "description": "Help under the total on Editar topes."
+  },
+  "budgetEditSave": "Guardar topes",
+  "@budgetEditSave": {
+    "description": "Button that saves every limit of the month at once."
+  },
+  "budgetEditPlaceholder": "Sin tope",
+  "@budgetEditPlaceholder": {
+    "description": "Shown in an empty limit field: the category has no limit."
+  },
+  "budgetEditCurrency": "$",
+  "@budgetEditCurrency": {
+    "description": "Currency symbol before the amount in a limit field."
+  },
+  "budgetEditErrorZero": "Escribe un monto mayor a 0",
+  "@budgetEditErrorZero": {
+    "description": "Error under a limit field that holds 0."
+  },
+  "budgetEditSaveError": "No se pudieron guardar los topes. Inténtalo de nuevo.",
+  "@budgetEditSaveError": {
+    "description": "Snackbar when saving the limits fails for an unexpected reason."
+  },
+  "budgetEditCategoryUnavailable": "Una categoría ya no está disponible.",
+  "@budgetEditCategoryUnavailable": {
+    "description": "Snackbar when a category was archived or deleted while editing the limits."
+  },
+  "budgetEditLoadError": "No se pudieron cargar los topes.",
+  "@budgetEditLoadError": {
+    "description": "Shown on Editar topes when the limits or the categories can't be read."
+  },
+  "budgetEditDiscardTitle": "¿Descartar los cambios?",
+  "@budgetEditDiscardTitle": {
+    "description": "Question when leaving Editar topes with unsaved changes."
+  },
+  "budgetEditDiscardAction": "Descartar",
+  "@budgetEditDiscardAction": {
+    "description": "Button that leaves Editar topes without saving."
+  },
+  "budgetEditKeepEditing": "Seguir editando",
+  "@budgetEditKeepEditing": {
+    "description": "Action that closes a question and stays on Editar topes."
+  },
+  "budgetEditClearTitle": "¿Quitar todos los topes de {month}?",
+  "@budgetEditClearTitle": {
+    "description": "Question when saving with every field empty, e.g. '¿Quitar todos los topes de noviembre?'.",
+    "placeholders": {
+      "month": {
+        "type": "DateTime",
+        "format": "MMMM"
+      }
+    }
+  },
+  "budgetEditClearMessage": "El mes queda sin presupuesto y no se volverá a copiar.",
+  "@budgetEditClearMessage": {
+    "description": "Detail of the question when saving with every field empty."
+  },
+  "budgetEditClearAction": "Quitar topes",
+  "@budgetEditClearAction": {
+    "description": "Button that saves the month with no limits at all."
   }
 }
