@@ -1,5 +1,4 @@
 import 'package:core/core.dart';
-import 'package:monni_recurring/src/domain/recurring_item.dart';
 import 'package:monni_recurring/src/domain/recurring_payments.dart';
 
 /// «Deshacer»: takes back the payment of a fixed item in a month, without
@@ -11,8 +10,9 @@ final class UndoRecurringPayment {
 
   final RecurringPayments _payments;
 
-  /// Soft deletes the payment of [item] in [month]. Does nothing, and does
-  /// not fail, when there is none.
-  Future<void> call({required RecurringItem item, required YearMonth month}) =>
-      _payments.undo(item.id, month);
+  /// Soft deletes the payment of the item [itemId] in [month]. Does
+  /// nothing, and does not fail, when there is none. It takes the id, not
+  /// the item, so a payment whose item was deleted can be undone too.
+  Future<void> call({required String itemId, required YearMonth month}) =>
+      _payments.undo(itemId, month);
 }

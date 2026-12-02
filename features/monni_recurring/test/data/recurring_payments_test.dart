@@ -277,7 +277,7 @@ void main() {
         today: LocalDate(2026, 11, 3),
       );
 
-      await h.undo(item: h.rent, month: _nov);
+      await h.undo(itemId: h.rent.id, month: _nov);
 
       final row = (await h.rows()).single;
       expect(row.id, payment.id);
@@ -289,7 +289,7 @@ void main() {
     test('without a payment: nothing happens, nothing fails', () async {
       final h = await _harness();
 
-      await h.undo(item: h.rent, month: _nov);
+      await h.undo(itemId: h.rent.id, month: _nov);
 
       expect(await h.rows(), isEmpty);
     });
@@ -305,7 +305,7 @@ void main() {
           today: today,
           paidAmount: const Money(1300000),
         );
-        await h.undo(item: h.rent, month: _nov);
+        await h.undo(itemId: h.rent.id, month: _nov);
 
         final second = await h.markPaid(
           item: h.rent,
@@ -353,7 +353,7 @@ void main() {
       expect(summary.available, const Money(-1250000));
       expect(await homeSpent(), const Money(1250000));
 
-      await h.undo(item: h.rent, month: _nov);
+      await h.undo(itemId: h.rent.id, month: _nov);
 
       expect(await h.transactions.watchMonth(_nov).first, isEmpty);
       expect(

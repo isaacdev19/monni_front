@@ -113,7 +113,7 @@ void main() {
 
     await h.markPaid(item: rent, month: _nov, today: _today);
     await pumpEventQueue();
-    await h.undo(item: rent, month: _nov);
+    await h.undo(itemId: rent.id, month: _nov);
     await pumpEventQueue();
 
     expect(seen.first, (4, 0, 1720200, 0));
@@ -213,7 +213,7 @@ void main() {
     expect(paid.paidTotal, const Money(1720200));
 
     for (final item in h.items.values) {
-      await h.undo(item: item, month: _nov);
+      await h.undo(itemId: item.id, month: _nov);
       await h.recurring.delete(item.id);
     }
     expect(
