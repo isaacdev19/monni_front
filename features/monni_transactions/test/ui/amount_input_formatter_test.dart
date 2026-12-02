@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monni_transactions/src/ui/new_transaction/amount_input_formatter.dart';
+import 'package:monni_transactions/src/ui/amount_input_formatter.dart';
 
 TextEditingValue _value(String text) => TextEditingValue(
   text: text,
@@ -85,5 +85,34 @@ void main() {
   test('amountOf ignores zero', () {
     expect(AmountInputFormatter.amountOf('0'), isNull);
     expect(AmountInputFormatter.amountOf('7'), const Money(7));
+  });
+
+  group('keepZero', () {
+    String edit(String before, String typed) =>
+        const AmountInputFormatter(keepZero: true)
+            .formatEditUpdate(
+              TextEditingValue(text: before),
+              TextEditingValue(text: typed),
+            )
+            .text;
+
+    test('a lone 0 stays, so the form can say it is not valid', () {
+      expect(edit('', '0'), '0');
+      expect(edit('6', '0'), '0');
+      expect(AmountInputFormatter.formatText('000', keepZero: true), '0');
+    });
+
+    test('leading zeros still go away', () {
+      expect(edit('0', '05'), '5');
+      expect(edit('0', '0650000'), '650.000');
+    });
+
+    test('empty stays empty', () {
+      expect(edit('0', ''), '');
+    });
+
+    test('without it, a lone 0 empties the field as before', () {
+      expect(AmountInputFormatter.formatText('0'), '');
+    });
   });
 }

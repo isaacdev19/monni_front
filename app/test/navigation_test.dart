@@ -273,25 +273,73 @@ void main() {
     expect(find.text(_l10n.homeSeeAll), findsOneWidget);
   });
 
-  testWidgets('«Crear presupuesto» opens /budget/edit with Presupuesto '
-      'marked, and «Cancelar» comes back', (tester) async {
+  testWidgets('«Crear presupuesto» opens /budget/edit full screen, and '
+      '«Cancelar» comes back', (tester) async {
     await _pumpApp(tester);
     await tester.tap(_tabLabel(_l10n.shellNavBudget));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(_l10n.budgetEmptyAction));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
 
     expect(_location(tester), budgetEditRoute);
     expect(find.byType(BudgetEditScreen), findsOneWidget);
-    expect(_selectedIndex(tester), 2);
+    // Over the shell: the edit screen covers the bar.
+    expect(
+      find.descendant(
+        of: find.byType(BudgetEditScreen),
+        matching: find.byType(MonniBottomNav),
+      ),
+      findsNothing,
+    );
+    expect(find.byType(MonniBottomNav).hitTestable(), findsNothing);
 
     await tester.tap(find.text(_l10n.budgetEditCancel));
     await tester.pumpAndSettle();
 
     expect(_location(tester), budgetRoute);
     expect(find.byType(BudgetScreen), findsOneWidget);
+    expect(_selectedIndex(tester), 2);
+  });
+
+  testWidgets('saving a limit returns to Presupuesto with it', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(_tabLabel(_l10n.shellNavBudget));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.budgetEmptyAction));
+    // The edit screen loads the categories and limits from the database.
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(MonniLimitRow).first,
+        matching: find.byType(TextField),
+      ),
+      '650000',
+    );
+    await tester.pump();
+    await tester.tap(find.byType(MonniPrimaryButton));
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    expect(_location(tester), budgetRoute);
+    expect(find.byType(MonniBudgetRow), findsOneWidget);
+    expect(
+      tester
+          .widget<MonniBudgetSummaryCard>(find.byType(MonniBudgetSummaryCard))
+          .limit,
+      const MoneyFormat().format(const Money(650000)),
+    );
   });
 
   testWidgets('"+" is labelled from the ARB', (tester) async {

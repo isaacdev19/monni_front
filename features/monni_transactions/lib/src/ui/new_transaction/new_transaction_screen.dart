@@ -8,7 +8,7 @@ import 'package:monni_categories/monni_categories.dart';
 import 'package:monni_transactions/src/domain/transaction_failure.dart';
 import 'package:monni_transactions/src/domain/transaction_input.dart';
 import 'package:monni_transactions/src/domain/transaction_repository.dart';
-import 'package:monni_transactions/src/ui/new_transaction/amount_input_formatter.dart';
+import 'package:monni_transactions/src/ui/amount_input_formatter.dart';
 import 'package:monni_transactions/src/ui/new_transaction/category_sheet.dart';
 import 'package:monni_transactions/src/ui/new_transaction/date_label.dart';
 import 'package:monni_transactions/src/ui/new_transaction/new_transaction_form.dart';

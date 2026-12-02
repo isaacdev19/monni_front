@@ -16,31 +16,43 @@ class MonniTotalRow extends StatelessWidget {
   /// never cut.
   final String value;
 
+  /// Largest share of the width the label takes before it wraps.
+  static const double maxLabelShare = 0.55;
+
   @override
   Widget build(BuildContext context) {
     final colors = MonniColors.of(context);
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Row(
-          children: [
-            Text(
-              label,
-              style: MonniTypography.labelMd.copyWith(
-                color: colors.text.secondary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: MonniFittedText(
-                value,
-                textAlign: TextAlign.end,
-                style: MonniTypography.amountDonut.copyWith(
-                  color: colors.text.primary,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              // With a large font the label wraps within its share instead
+              // of pushing the total out.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * maxLabelShare,
+                ),
+                child: Text(
+                  label,
+                  style: MonniTypography.labelMd.copyWith(
+                    color: colors.text.secondary,
+                  ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: MonniFittedText(
+                  value,
+                  textAlign: TextAlign.end,
+                  style: MonniTypography.amountDonut.copyWith(
+                    color: colors.text.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

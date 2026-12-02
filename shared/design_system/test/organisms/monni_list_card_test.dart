@@ -62,4 +62,32 @@ void main() {
 
     expect(find.byType(Divider), findsNothing);
   });
+
+  testWidgets('a form card: no dividers and a 16 x 4 inset', (tester) async {
+    await pumpThemed(
+      tester,
+      SizedBox(
+        width: 346,
+        child: MonniListCard(
+          rows: [_row('A'), _row('B'), _row('C')],
+          showDividers: false,
+          inset: MonniListCardInset.form,
+        ),
+      ),
+    );
+
+    expect(find.byType(Divider), findsNothing);
+    final card = tester.widget<Container>(
+      find
+          .descendant(
+            of: find.byType(MonniListCard),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    expect(
+      card.padding,
+      const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    );
+  });
 }
