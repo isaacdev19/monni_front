@@ -71,4 +71,38 @@ void main() {
       isSemantics(label: 'Guardar', isEnabled: false),
     );
   });
+
+  testWidgets('shows a white icon before the label when it has a glyph', (
+    tester,
+  ) async {
+    await pumpThemed(
+      tester,
+      MonniPrimaryButton(
+        label: 'Confirmar pago',
+        glyph: MonniIconGlyph.check,
+        onPressed: () {},
+      ),
+    );
+
+    final icon = tester.widget<MonniIcon>(find.byType(MonniIcon));
+    expect(icon.glyph, MonniIconGlyph.check);
+    expect(icon.color, MonniColors.light.text.inverse);
+    expect(
+      tester.getCenter(find.byType(MonniIcon)).dx,
+      lessThan(tester.getTopLeft(find.text('Confirmar pago')).dx),
+    );
+    expect(
+      tester.getSemantics(find.byType(MonniPrimaryButton)),
+      isSemantics(label: 'Confirmar pago', isButton: true),
+    );
+  });
+
+  testWidgets('no glyph, no icon', (tester) async {
+    await pumpThemed(
+      tester,
+      MonniPrimaryButton(label: 'Guardar', onPressed: () {}),
+    );
+
+    expect(find.byType(MonniIcon), findsNothing);
+  });
 }
