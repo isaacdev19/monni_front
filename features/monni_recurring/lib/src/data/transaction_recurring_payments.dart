@@ -65,5 +65,7 @@ final class TransactionRecurringPayments implements RecurringPayments {
         recurringItemId: transaction.recurringItemId!,
         amount: transaction.amount,
         date: transaction.date,
+        categoryId: transaction.categoryId,
+        note: transaction.note,
       );
 }

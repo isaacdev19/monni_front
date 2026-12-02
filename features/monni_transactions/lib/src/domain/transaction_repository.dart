@@ -63,7 +63,8 @@ abstract interface class TransactionRepository {
     YearMonth month,
   );
 
-  /// The live payments of [month], by recurring item id.
+  /// The live payments of [month], by recurring item id. If an item ever
+  /// had two, the most recent one (latest date, then latest created).
   Stream<Map<String, Transaction>> watchRecurringPayments(YearMonth month);
 
   /// Registers the payment [input] of a recurring item in the month of

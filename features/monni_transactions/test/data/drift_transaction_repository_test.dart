@@ -845,6 +845,27 @@ void main() {
       expect((await repository.findRecurringPayment(rent, nov))!.id, second.id);
     });
 
+    test(
+      'two live payments of an item in a month: the most recent shows',
+      () async {
+        // Only possible without the unique index (data from before v2).
+        await db.customStatement('DROP INDEX transactions_recurring_month');
+        await repository.create(payment());
+        final latest = await repository.create(payment(date: '2026-11-20'));
+        final sameDay = await repository.create(payment(date: '2026-11-20'));
+
+        final payments = await repository.watchRecurringPayments(nov).first;
+
+        expect(payments[rent]!.id, sameDay.id);
+        expect(latest.id, isNot(sameDay.id));
+        await repository.delete(sameDay.id);
+        expect(
+          (await repository.watchRecurringPayments(nov).first)[rent]!.id,
+          latest.id,
+        );
+      },
+    );
+
     test('watchRecurringPayments follows pay and undo, by item', () async {
       final seen = <Map<String, String>>[];
       final subscription = repository

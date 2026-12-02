@@ -145,8 +145,11 @@ final class DriftTransactionRepository implements TransactionRepository {
   @override
   Stream<Map<String, Transaction>> watchRecurringPayments(YearMonth month) =>
       watchMonth(month).map(
+        // watchMonth lists the newest first and a later key overwrites an
+        // earlier one: walking it backwards keeps the most recent payment
+        // if an item ever had two (the unique index should prevent it).
         (transactions) => {
-          for (final transaction in transactions)
+          for (final transaction in transactions.reversed)
             ?transaction.recurringItemId: transaction,
         },
       );

@@ -11,6 +11,8 @@ final class RecurringPayment {
     required this.recurringItemId,
     required this.amount,
     required this.date,
+    required this.categoryId,
+    this.note,
   });
 
   /// Id of the transaction.
@@ -25,16 +27,25 @@ final class RecurringPayment {
   /// The day it was recorded on, in the month it pays.
   final LocalDate date;
 
+  /// The category it counted under in Movimientos and Presupuesto.
+  final String categoryId;
+
+  /// The item's name when it was paid; shown once the item is deleted.
+  final String? note;
+
   @override
   bool operator ==(Object other) =>
       other is RecurringPayment &&
       other.id == id &&
       other.recurringItemId == recurringItemId &&
       other.amount == amount &&
-      other.date == date;
+      other.date == date &&
+      other.categoryId == categoryId &&
+      other.note == note;
 
   @override
-  int get hashCode => Object.hash(id, recurringItemId, amount, date);
+  int get hashCode =>
+      Object.hash(id, recurringItemId, amount, date, categoryId, note);
 
   @override
   String toString() =>
