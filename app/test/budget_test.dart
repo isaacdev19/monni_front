@@ -42,4 +42,32 @@ void main() {
       expect(november.single.limit, const Money(650000));
     },
   );
+
+  test('the overview provider watches the month budget', () async {
+    final container = await bootstrap(
+      overrides: [
+        databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
+      ],
+    );
+    addTearDown(container.dispose);
+    final market =
+        (await container
+                .read(categoryRepositoryProvider)
+                .watchCategories(EntryKind.expense)
+                .first)
+            .first;
+    await container
+        .read(budgetRepositoryProvider)
+        .setLimit(YearMonth(2026, 11), market.id, const Money(650000));
+
+    final overview = await container
+        .read(watchBudgetOverviewProvider)(
+          YearMonth(2026, 11),
+          LocalDate(2026, 11, 4),
+        )
+        .first;
+
+    expect(overview.state, BudgetOverviewState.active);
+    expect(overview.summary.limit, const Money(650000));
+  });
 }

@@ -1,6 +1,7 @@
 import 'package:app/src/categories/categories_providers.dart';
 import 'package:app/src/clock/clock_providers.dart';
 import 'package:app/src/database/database_provider.dart';
+import 'package:app/src/transactions/transactions_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:monni_budget/monni_budget.dart';
 
@@ -20,4 +21,15 @@ final Provider<BudgetRepository> budgetRepositoryProvider =
 final Provider<PrepareMonthBudget> prepareMonthBudgetProvider =
     Provider<PrepareMonthBudget>(
       (ref) => PrepareMonthBudget(ref.watch(budgetRepositoryProvider)),
+    );
+
+/// The month's budget overview for the budget screen: limits, spending by
+/// category from transactions, and the category order.
+final Provider<WatchBudgetOverview> watchBudgetOverviewProvider =
+    Provider<WatchBudgetOverview>(
+      (ref) => watchBudgetOverviewFrom(
+        budgets: ref.watch(budgetRepositoryProvider),
+        transactions: ref.watch(transactionRepositoryProvider),
+        categories: ref.watch(categoryRepositoryProvider),
+      ),
     );
