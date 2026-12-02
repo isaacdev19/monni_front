@@ -20,19 +20,27 @@ enum MonniValueTone {
   zero,
 }
 
-/// Top of a screen: a small line, a big title and, optionally, a label and
-/// a value on the right, such as "Balance del mes" (Figma "Encabezado" of
-/// Movimientos).
+/// Top of a screen: a small line, a big title and, optionally, on the
+/// right either a label and a value, such as "Balance del mes" (Figma
+/// "Encabezado" of Movimientos), or a text action, such as "Cancelar"
+/// (Editar topes, 47:1293).
 class MonniPageHeader extends StatelessWidget {
-  /// Creates the header. The right block shows only with [trailingValue].
+  /// Creates the header. The right block shows a value with
+  /// [trailingValue], or an action with [trailingActionLabel] and
+  /// [onTrailingAction]; never both.
   const MonniPageHeader({
     required this.overline,
     required this.title,
     this.trailingLabel,
     this.trailingValue,
     this.trailingTone = MonniValueTone.positive,
+    this.trailingActionLabel,
+    this.onTrailingAction,
     super.key,
-  });
+  }) : assert(
+         trailingValue == null || trailingActionLabel == null,
+         'Show a value or an action on the right, not both.',
+       );
 
   /// Small text above the title, e.g. "Noviembre 2026".
   final String overline;
@@ -49,11 +57,19 @@ class MonniPageHeader extends StatelessWidget {
   /// Color of [trailingValue].
   final MonniValueTone trailingTone;
 
+  /// Green text action on the right, e.g. "Cancelar".
+  final String? trailingActionLabel;
+
+  /// Called when [trailingActionLabel] is tapped.
+  final VoidCallback? onTrailingAction;
+
   @override
   Widget build(BuildContext context) {
     final colors = MonniColors.of(context);
     final small = MonniTypography.bodyMd.copyWith(color: colors.text.secondary);
     final value = trailingValue;
+    final action = trailingActionLabel;
+    final onAction = onTrailingAction;
     return Padding(
       padding: const EdgeInsets.only(top: 2, bottom: 24),
       child: Row(
@@ -106,6 +122,30 @@ class MonniPageHeader extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+          if (action != null && onAction != null) ...[
+            const SizedBox(width: 12),
+            Semantics(
+              button: true,
+              label: action,
+              excludeSemantics: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onAction,
+                // Taller than the text, so it is easy to tap; the title
+                // block sets where it sits.
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 8, top: 12, bottom: 8),
+                  child: Text(
+                    action,
+                    style: MonniTypography.labelMd.copyWith(
+                      fontSize: 13,
+                      color: colors.brand.green,
+                    ),
                   ),
                 ),
               ),

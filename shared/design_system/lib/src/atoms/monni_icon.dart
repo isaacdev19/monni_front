@@ -30,6 +30,9 @@ enum MonniIconGlyph {
   /// `icon/chevron`.
   chevron,
 
+  /// `icon/bell`.
+  bell,
+
   /// `icon/check`.
   check,
 
