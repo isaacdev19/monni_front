@@ -26,10 +26,12 @@ MonniFixedCard pendingCard(
       l10n.recurringOverdueOn(due),
       l10n.recurringStatusOverdue,
     ),
+    // The detail already says «Vence hoy»: no status word, or it is read
+    // twice.
     RecurringStatus.dueToday => (
       MonniFixedCardStatus.dueToday,
       l10n.recurringDueToday,
-      l10n.recurringDueToday,
+      null,
     ),
     // A pending list never holds paid items; treat one as pending.
     RecurringStatus.pending || RecurringStatus.paid => (
