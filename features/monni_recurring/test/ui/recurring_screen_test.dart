@@ -155,6 +155,9 @@ final class _ControlledPayments implements RecurringPayments {
   final bool failUndo;
   Completer<void>? undoGate;
 
+  /// How many times undo was called.
+  int undos = 0;
+
   @override
   Stream<Map<String, RecurringPayment>> watchMonth(YearMonth month) =>
       _inner.watchMonth(month);
@@ -168,6 +171,7 @@ final class _ControlledPayments implements RecurringPayments {
 
   @override
   Future<void> undo(String itemId, YearMonth month) async {
+    undos++;
     if (failUndo) throw StateError('disk full');
     await undoGate?.future;
     await _inner.undo(itemId, month);
@@ -591,13 +595,214 @@ void main() {
     );
     expect(
       find.bySemanticsLabel(
-        'Energía, Vence hoy, Vence hoy, '
+        'Energía, Vence hoy, '
         '${_money.format(const Money(142300))}',
       ),
       findsOneWidget,
     );
     expect(find.bySemanticsLabel('Marcar pagado: Arriendo'), findsOneWidget);
     expect(find.bySemanticsLabel('Pendientes, 4'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('Pagados: the most recent payment first; on the same day, by '
+      'name', (tester) async {
+    final h = await _harness(tester);
+    await tester.runAsync(() async {
+      await h.addFour();
+      for (final (name, day) in [
+        ('Arriendo', 1),
+        ('Medicina prepagada', 3),
+        ('Internet hogar', 4),
+        ('Energía', 3),
+      ]) {
+        await h.markPaid(
+          item: h.items[name]!,
+          month: _nov,
+          today: LocalDate(2026, 11, day),
+        );
+      }
+    });
+    await _pump(tester, h);
+    await _tap(tester, find.text('Pagados'));
+
+    expect(_cards(tester).map((c) => c.$1), [
+      'Internet hogar',
+      'Energía',
+      'Medicina prepagada',
+      'Arriendo',
+    ]);
+    expect(_card(tester, 'Internet hogar').detail, 'Pagado el 4 de noviembre');
+    expect(_card(tester, 'Arriendo').detail, 'Pagado el 1 de noviembre');
+  });
+
+  testWidgets('Pagados with nothing paid (50:1680): its empty state, '
+      r'$ 0 and a 0 counter', (tester) async {
+    final h = await _harness(tester);
+    await tester.runAsync(h.addFour);
+    await _pump(tester, h);
+
+    await _tap(tester, find.text('Pagados'));
+
+    expect(
+      tester.widget<MonniCountTabs>(find.byType(MonniCountTabs)).selectedIndex,
+      1,
+    );
+    expect(_tabs(tester), [('Pendientes', 4), ('Pagados', 0)]);
+    expect(find.text('Aún no has pagado nada este mes'), findsOneWidget);
+    expect(
+      find.text('Cuando marques un gasto fijo como pagado, aparecerá aquí.'),
+      findsOneWidget,
+    );
+    expect(_summary(tester).label, 'Pagado este mes');
+    expect(_summary(tester).value, _money.format(Money.zero));
+    expect(find.byType(MonniFixedCard), findsNothing);
+    expect(find.text('Todo al día'), findsNothing);
+  });
+
+  testWidgets('payments of a paused and of a deleted item stay in Pagados '
+      'and count in the total', (tester) async {
+    final h = await _harness(tester);
+    await tester.runAsync(() async {
+      await h.addFour();
+      await h.markPaid(
+        item: h.items['Arriendo']!,
+        month: _nov,
+        today: LocalDate(2026, 11, 3),
+        paidAmount: const Money(1300000),
+      );
+      await h.markPaid(
+        item: h.items['Internet hogar']!,
+        month: _nov,
+        today: LocalDate(2026, 11, 4),
+      );
+      await h.recurring.pause(h.items['Arriendo']!.id);
+      await h.recurring.delete(h.items['Internet hogar']!.id);
+    });
+    await _pump(tester, h);
+
+    expect(_tabs(tester), [('Pendientes', 2), ('Pagados', 2)]);
+    expect(_cards(tester).map((c) => c.$1), ['Energía', 'Medicina prepagada']);
+
+    await _tap(tester, find.text('Pagados'));
+
+    expect(_cards(tester), [
+      ('Internet hogar', MonniFixedCardStatus.paid),
+      ('Arriendo', MonniFixedCardStatus.paid),
+    ]);
+    expect(
+      _card(tester, 'Arriendo').amount,
+      _money.format(const Money(1300000)),
+    );
+    expect(
+      _card(tester, 'Internet hogar').amount,
+      _money.format(const Money(89900)),
+    );
+    expect(_summary(tester).value, _money.format(const Money(1389900)));
+  });
+
+  testWidgets('Deshacer on the payment of a deleted item: it leaves '
+      'Pagados and does not come back to Pendientes', (tester) async {
+    final h = await _harness(tester);
+    await tester.runAsync(() async {
+      await h.addFour();
+      await h.markPaid(
+        item: h.items['Internet hogar']!,
+        month: _nov,
+        today: LocalDate(2026, 11, 4),
+      );
+      await h.recurring.delete(h.items['Internet hogar']!.id);
+    });
+    await _pump(tester, h);
+    await _tap(tester, find.text('Pagados'));
+
+    await _tap(tester, find.text('Deshacer'));
+
+    expect(_tabs(tester), [('Pendientes', 3), ('Pagados', 0)]);
+    expect(find.text('Aún no has pagado nada este mes'), findsOneWidget);
+    await _tap(tester, find.text('Pendientes'));
+    expect(_cards(tester).map((c) => c.$1), isNot(contains('Internet hogar')));
+    final payments = await tester.runAsync(
+      () => h.payments.watchMonth(_nov).first,
+    );
+    expect(payments, isEmpty);
+  });
+
+  testWidgets('Deshacer on the payment of a paused item: it leaves Pagados '
+      'and stays out of Pendientes', (tester) async {
+    final h = await _harness(tester);
+    await tester.runAsync(() async {
+      await h.addFour();
+      await h.markPaid(
+        item: h.items['Arriendo']!,
+        month: _nov,
+        today: LocalDate(2026, 11, 3),
+      );
+      await h.recurring.pause(h.items['Arriendo']!.id);
+    });
+    await _pump(tester, h);
+    await _tap(tester, find.text('Pagados'));
+
+    await _tap(tester, find.text('Deshacer'));
+
+    expect(_tabs(tester), [('Pendientes', 3), ('Pagados', 0)]);
+    await _tap(tester, find.text('Pendientes'));
+    expect(_cards(tester).map((c) => c.$1), isNot(contains('Arriendo')));
+  });
+
+  testWidgets('two quick taps on Deshacer while it runs: one undo', (
+    tester,
+  ) async {
+    final h = await _harness(tester);
+    final payments = _ControlledPayments(h.payments)
+      ..undoGate = Completer<void>();
+    await tester.runAsync(() async {
+      await h.addFour();
+      await h.markPaid(
+        item: h.items['Arriendo']!,
+        month: _nov,
+        today: LocalDate(2026, 11, 3),
+      );
+    });
+    await _pump(tester, h, undo: UndoRecurringPayment(payments));
+    await _tap(tester, find.text('Pagados'));
+
+    await tester.tap(find.text('Deshacer'));
+    await tester.tap(find.text('Deshacer'), warnIfMissed: false);
+    payments.undoGate!.complete();
+    await _settle(tester);
+
+    expect(payments.undos, 1);
+    expect(find.text(_l10n.recurringUndoError), findsNothing);
+    expect(_tabs(tester), [('Pendientes', 4), ('Pagados', 0)]);
+  });
+
+  testWidgets('screen readers hear a paid card as a sentence, «Deshacer '
+      'pago: name» and the Pagados counter', (tester) async {
+    final handle = tester.ensureSemantics();
+    final h = await _harness(tester);
+    await tester.runAsync(() async {
+      await h.addFour();
+      await h.markPaid(
+        item: h.items['Arriendo']!,
+        month: _nov,
+        today: LocalDate(2026, 11, 3),
+      );
+    });
+    await _pump(tester, h);
+    await _tap(tester, find.text('Pagados'));
+
+    expect(
+      find.bySemanticsLabel(
+        'Arriendo, Pagado, Pagado el 3 de noviembre, '
+        '${_money.format(const Money(1250000))}',
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Deshacer pago: Arriendo'), findsOneWidget);
+    // The «Pagado» badge is only visual: the sentence already says it.
+    expect(find.bySemanticsLabel('Pagado'), findsNothing);
+    expect(find.bySemanticsLabel('Pagados, 1'), findsOneWidget);
     handle.dispose();
   });
 
