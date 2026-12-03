@@ -131,4 +131,29 @@ void main() {
     expect(size.fontSize, lessThan(22));
     expect(size.fontSize, greaterThanOrEqualTo(11));
   });
+
+  testWidgets('an error is a live region; a helper is not', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, text: '0', errorText: 'Escribe un monto mayor a 0');
+
+    expect(
+      tester
+          .getSemantics(find.byType(TextField))
+          .getSemanticsData()
+          .flagsCollection
+          .isLiveRegion,
+      isTrue,
+    );
+
+    await _pump(tester, text: '5', helper: 'Ayuda');
+    expect(
+      tester
+          .getSemantics(find.byType(TextField))
+          .getSemanticsData()
+          .flagsCollection
+          .isLiveRegion,
+      isFalse,
+    );
+    handle.dispose();
+  });
 }

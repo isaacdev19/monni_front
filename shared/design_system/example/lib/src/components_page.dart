@@ -994,6 +994,13 @@ class ComponentsPage extends StatelessWidget {
         ),
         const _Padded(_PaymentSheetDemo()),
         const SizedBox(height: 12),
+        _Padded(Text('With a save error:', style: caption)),
+        const _Padded(
+          _PaymentSheetDemo(
+            errorText: 'No se pudo marcar como pagado. Intenta de nuevo.',
+          ),
+        ),
+        const SizedBox(height: 12),
         _Padded(
           Builder(
             builder: (context) => MonniPrimaryButton(
@@ -1324,9 +1331,10 @@ class _AmountBoxDemoState extends State<_AmountBoxDemo> {
 
 /// The switch and the field's text live here, as in a feature screen.
 class _PaymentSheetDemo extends StatefulWidget {
-  const _PaymentSheetDemo({this.onClose});
+  const _PaymentSheetDemo({this.onClose, this.errorText});
 
   final VoidCallback? onClose;
+  final String? errorText;
 
   @override
   State<_PaymentSheetDemo> createState() => _PaymentSheetDemoState();
@@ -1362,5 +1370,6 @@ class _PaymentSheetDemoState extends State<_PaymentSheetDemo> {
     onConfirm: widget.onClose ?? () {},
     closeLabel: 'Cerrar',
     onClose: widget.onClose ?? () {},
+    errorText: widget.errorText,
   );
 }

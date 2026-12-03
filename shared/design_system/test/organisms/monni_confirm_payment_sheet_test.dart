@@ -5,10 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Holds the switch like a feature screen would.
 class _Host extends StatefulWidget {
-  const _Host({this.onConfirm, this.isSaving = false});
+  const _Host({this.onConfirm, this.isSaving = false, this.errorText});
 
   final VoidCallback? onConfirm;
   final bool isSaving;
+  final String? errorText;
 
   @override
   State<_Host> createState() => _HostState();
@@ -44,6 +45,7 @@ class _HostState extends State<_Host> {
     confirmLabel: 'Confirmar pago',
     onConfirm: widget.onConfirm,
     isSaving: widget.isSaving,
+    errorText: widget.errorText,
     closeLabel: 'Cerrar',
     onClose: () => closes++,
   );
@@ -204,5 +206,69 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a save error shows over the button, red and read at once', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(
+      tester,
+      _Host(
+        onConfirm: () {},
+        errorText: 'No se pudo marcar como pagado. Intenta de nuevo.',
+      ),
+    );
+
+    final error = find.text('No se pudo marcar como pagado. Intenta de nuevo.');
+    expect(
+      tester.widget<Text>(error).style!.color,
+      MonniColors.light.status.dangerText,
+    );
+    expect(
+      tester.getRect(error).bottom,
+      lessThan(tester.getRect(find.byType(MonniPrimaryButton)).top),
+    );
+    expect(
+      tester.getSemantics(error),
+      isSemantics(
+        label: 'No se pudo marcar como pagado. Intenta de nuevo.',
+        isLiveRegion: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('no save error, no text', (tester) async {
+    await _pump(tester, _Host(onConfirm: () {}));
+
+    expect(find.textContaining('No se pudo'), findsNothing);
+  });
+
+  testWidgets('in a short space the fields scroll and the button stays in '
+      'view', (tester) async {
+    tester.view
+      ..physicalSize = const Size(390, 380)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: MonniTheme.light(),
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: _Host(onConfirm: () {}),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(MonniSwitch));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final button = tester.getRect(find.byType(MonniPrimaryButton));
+    expect(button.bottom, lessThanOrEqualTo(380));
+    expect(find.byType(MonniPrimaryButton).hitTestable(), findsOneWidget);
+    expect(find.byType(SingleChildScrollView), findsOneWidget);
   });
 }
