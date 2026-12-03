@@ -31,6 +31,7 @@ class MonniConfirmPaymentSheet extends StatelessWidget {
     required this.closeLabel,
     required this.onClose,
     this.isSaving = false,
+    this.errorText,
     super.key,
   });
 
@@ -70,6 +71,10 @@ class MonniConfirmPaymentSheet extends StatelessWidget {
   /// Shows a spinner on the button and ignores taps.
   final bool isSaving;
 
+  /// Why the last save failed, shown over the button so the user can try
+  /// again. Null hides it.
+  final String? errorText;
+
   /// What screen readers hear for the close button, e.g. «Cerrar».
   final String closeLabel;
 
@@ -92,23 +97,46 @@ class MonniConfirmPaymentSheet extends StatelessWidget {
         title: title,
         onClose: onClose,
         closeLabel: closeLabel,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _usual(colors),
-              _changedRow(colors),
-              if (changed) ...[const SizedBox(height: 16), amountField],
-              const SizedBox(height: 17),
-              MonniPrimaryButton(
-                label: confirmLabel,
-                glyph: MonniIconGlyph.check,
-                onPressed: onConfirm,
-                isLoading: isSaving,
+        // The fields scroll; the error and the button stay pinned under
+        // them, so the button is in view even with the keyboard open.
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _usual(colors),
+                    _changedRow(colors),
+                    if (changed) ...[const SizedBox(height: 16), amountField],
+                  ],
+                ),
               ),
+            ),
+            const SizedBox(height: 17),
+            if (errorText case final error?) ...[
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  error,
+                  textAlign: TextAlign.center,
+                  style: MonniTypography.bodyMd.copyWith(
+                    color: colors.status.dangerText,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
             ],
-          ),
+            MonniPrimaryButton(
+              label: confirmLabel,
+              glyph: MonniIconGlyph.check,
+              onPressed: onConfirm,
+              isLoading: isSaving,
+            ),
+          ],
         ),
       ),
     );

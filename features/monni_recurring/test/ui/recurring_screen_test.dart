@@ -26,9 +26,6 @@ final class _Harness {
   late final Category home;
   final Map<String, RecurringItem> items = {};
 
-  /// What the screen's «Marcar pagado» received.
-  final List<(String, YearMonth)> markPaidCalls = [];
-
   /// Routes the screen opened.
   final List<String> routes = [];
 
@@ -95,7 +92,6 @@ Future<void> _pump(
   WidgetTester tester,
   _Harness h, {
   LocalDate Function()? today,
-  MarkRecurringPaidCallback? onMarkPaid,
   UndoRecurringPayment? undo,
   WatchRecurringMonth? watchMonth,
   Size size = const Size(390, 2400),
@@ -115,9 +111,7 @@ Future<void> _pump(
             watchMonth ??
             WatchRecurringMonth(items: h.recurring, payments: h.payments),
         categories: h.categories,
-        onMarkPaid:
-            onMarkPaid ??
-            (item, month) => h.markPaid(item: item, month: month, today: now()),
+        markPaid: h.markPaid,
         undo: undo ?? UndoRecurringPayment(h.payments),
         onOpenRoute: h.routes.add,
         today: now,
@@ -248,16 +242,11 @@ void main() {
     expect(card.tone, CategoryIcon.house.tone);
   });
 
-  testWidgets('Marcar pagado calls back with the item and the month', (
-    tester,
-  ) async {
+  testWidgets('Marcar pagado opens «Confirmar pago» for that item; its '
+      'button waits while the sheet is open', (tester) async {
     final h = await _harness(tester);
     await tester.runAsync(h.addFour);
-    await _pump(
-      tester,
-      h,
-      onMarkPaid: (item, month) async => h.markPaidCalls.add((item.id, month)),
-    );
+    await _pump(tester, h);
 
     await _tap(
       tester,
@@ -267,7 +256,19 @@ void main() {
       ),
     );
 
-    expect(h.markPaidCalls, [(h.items['Energía']!.id, _nov)]);
+    final sheet = tester.widget<RecurringPaySheet>(
+      find.byType(RecurringPaySheet),
+    );
+    expect(sheet.item, h.items['Energía']);
+    expect(sheet.month, _nov);
+    expect(_card(tester, 'Energía').onMarkPaid, isNull);
+
+    await tester.tapAt(const Offset(10, 10));
+    await _settle(tester);
+
+    expect(find.byType(RecurringPaySheet), findsNothing);
+    expect(_card(tester, 'Energía').onMarkPaid, isNotNull);
+    expect(_tabs(tester), [('Pendientes', 4), ('Pagados', 0)]);
   });
 
   testWidgets('paying moves the card to Pagados with the real amount and '
@@ -305,14 +306,16 @@ void main() {
     await tester.runAsync(h.addFour);
     await _pump(tester, h);
 
-    await tester.tap(
+    await _tap(
+      tester,
       find.descendant(
         of: find.byWidget(_card(tester, 'Arriendo')),
         matching: find.text('Marcar pagado'),
       ),
     );
-    await _settle(tester);
+    await _tap(tester, find.text('Confirmar pago'));
 
+    expect(find.byType(RecurringPaySheet), findsNothing);
     expect(_tabs(tester), [('Pendientes', 3), ('Pagados', 1)]);
     expect(_summary(tester).value, _money.format(const Money(470200)));
     expect(_cards(tester).map((c) => c.$1), isNot(contains('Arriendo')));
@@ -413,21 +416,6 @@ void main() {
     expect(find.text(_l10n.recurringUndoError), findsOneWidget);
     expect(_card(tester, 'Arriendo').status, MonniFixedCardStatus.paid);
     expect(_card(tester, 'Arriendo').onUndo, isNotNull);
-  });
-
-  testWidgets('a failed payment shows a message', (tester) async {
-    final h = await _harness(tester);
-    await tester.runAsync(h.addFour);
-    await _pump(
-      tester,
-      h,
-      onMarkPaid: (item, month) async => throw StateError('disk full'),
-    );
-
-    await _tap(tester, find.text('Marcar pagado').first);
-
-    expect(find.text(_l10n.recurringMarkPaidError), findsOneWidget);
-    expect(_tabs(tester), [('Pendientes', 4), ('Pagados', 0)]);
   });
 
   testWidgets('no fixed expenses: the empty state opens /recurring/new, no '

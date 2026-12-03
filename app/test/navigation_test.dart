@@ -2,6 +2,7 @@ import 'package:app/main.dart';
 import 'package:app/src/bootstrap.dart';
 import 'package:app/src/categories/categories_providers.dart';
 import 'package:app/src/database/database_provider.dart';
+import 'package:app/src/recurring/recurring_providers.dart';
 import 'package:app/src/transactions/transactions_providers.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -326,6 +327,57 @@ void main() {
     expect(_location(tester), recurringRoute);
     expect(find.byType(RecurringScreen), findsOneWidget);
     expect(_selectedIndex(tester), 3);
+  });
+
+  testWidgets('«Marcar pagado» opens «Confirmar pago» over the bar, and '
+      'confirming moves the card to Pagados', (tester) async {
+    final container = await _pumpApp(tester);
+    await tester.runAsync(() async {
+      final home =
+          (await container
+                  .read(categoryRepositoryProvider)
+                  .watchCategories(EntryKind.expense)
+                  .first)
+              .first;
+      await container
+          .read(recurringRepositoryProvider)
+          .create(
+            RecurringItemInput(
+              name: 'Arriendo',
+              amount: const Money(1250000),
+              categoryId: home.id,
+              dayOfMonth: 1,
+              startMonth: LocalDate.today().yearMonth,
+            ),
+          );
+    });
+    await tester.tap(_tabLabel(_l10n.shellNavRecurring));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(_l10n.recurringMarkPaid));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecurringPaySheet), findsOneWidget);
+    // Above the shell: the sheet is not covered by the bar.
+    expect(find.text(_l10n.recurringPayConfirm).hitTestable(), findsOneWidget);
+
+    await tester.tap(find.text(_l10n.recurringPayConfirm));
+    for (var i = 0; i < 3; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecurringPaySheet), findsNothing);
+    expect(
+      tester
+          .widget<MonniCountTabs>(find.byType(MonniCountTabs))
+          .tabs
+          .last
+          .count,
+      1,
+    );
   });
 
   testWidgets('saving a limit returns to Presupuesto with it', (tester) async {

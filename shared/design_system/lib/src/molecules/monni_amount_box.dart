@@ -90,6 +90,8 @@ class _MonniAmountBoxState extends State<MonniAmountBox> {
           child: Semantics(
             label: widget.label,
             hint: note,
+            // An error is read as soon as it shows.
+            liveRegion: error != null,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _focusNode.requestFocus,

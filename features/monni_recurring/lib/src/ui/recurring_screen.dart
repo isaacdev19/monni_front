@@ -6,33 +6,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:l10n/l10n.dart';
 import 'package:monni_categories/monni_categories.dart';
+import 'package:monni_recurring/src/domain/mark_recurring_paid.dart';
 import 'package:monni_recurring/src/domain/recurring_item.dart';
 import 'package:monni_recurring/src/domain/recurring_month_list.dart';
 import 'package:monni_recurring/src/domain/undo_recurring_payment.dart';
 import 'package:monni_recurring/src/domain/watch_recurring_month.dart';
 import 'package:monni_recurring/src/ui/recurring_card.dart';
+import 'package:monni_recurring/src/ui/recurring_pay_sheet.dart';
 import 'package:monni_recurring/src/ui/recurring_routes.dart';
-
-/// Pays the fixed expense [item] in [month]. `app` decides how: today it
-/// pays the usual amount; later it opens «Confirmar pago». The future ends
-/// when it is done, and fails if paying failed.
-typedef MarkRecurringPaidCallback = Future<void> Function(
-  RecurringItem item,
-  YearMonth month,
-);
 
 /// «Gastos fijos»: the fixed expenses of the current month (Figma 12:426
 /// and the states in 50:1261): tabs Pendientes and Pagados with their
 /// counters, the summary, the cards and the empty states.
 ///
-/// The screen reads only what it receives; `app` decides how an item is
-/// paid and where routes go.
+/// «Marcar pagado» opens «Confirmar pago» ([RecurringPaySheet]). The
+/// screen reads only what it receives; `app` decides where routes go.
 class RecurringScreen extends StatefulWidget {
   /// Creates the screen.
   const RecurringScreen({
     required this.watchMonth,
     required this.categories,
-    required this.onMarkPaid,
+    required this.markPaid,
     required this.undo,
     required this.onOpenRoute,
     this.today,
@@ -45,8 +39,8 @@ class RecurringScreen extends StatefulWidget {
   /// Icons of the expense categories, archived ones included.
   final CategoryRepository categories;
 
-  /// Called by «Marcar pagado».
-  final MarkRecurringPaidCallback onMarkPaid;
+  /// Records a payment confirmed in the sheet.
+  final MarkRecurringPaid markPaid;
 
   /// Called by «Deshacer», without asking.
   final UndoRecurringPayment undo;
@@ -149,11 +143,23 @@ class _RecurringScreenState extends State<RecurringScreen>
 
   void _openNew() => widget.onOpenRoute(recurringNewRoute);
 
-  Future<void> _markPaid(RecurringItem item) => _run(
-    item.id,
-    () => widget.onMarkPaid(item, _month),
-    failure: context.l10n.recurringMarkPaidError,
-  );
+  /// Opens «Confirmar pago». Its card's button is disabled while it is
+  /// open, so a double tap opens one sheet.
+  Future<void> _markPaid(RecurringItem item) async {
+    if (_busy.contains(item.id)) return;
+    setState(() => _busy.add(item.id));
+    try {
+      await RecurringPaySheet.show(
+        context,
+        item: item,
+        month: _month,
+        today: _readToday,
+        markPaid: widget.markPaid,
+      );
+    } finally {
+      if (mounted) setState(() => _busy.remove(item.id));
+    }
+  }
 
   Future<void> _undo(RecurringPaidEntry entry) {
     final l10n = context.l10n;

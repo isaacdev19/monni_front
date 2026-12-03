@@ -107,20 +107,14 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: recurringRoute,
             builder: (context, state) => Consumer(
-              builder: (context, ref, _) {
-                final today = ref.watch(todayProvider);
-                final markPaid = ref.watch(markRecurringPaidProvider);
-                return RecurringScreen(
-                  watchMonth: ref.watch(watchRecurringMonthProvider),
-                  categories: ref.watch(categoryRepositoryProvider),
-                  // Until «Confirmar pago» exists, the usual amount.
-                  onMarkPaid: (item, month) =>
-                      markPaid(item: item, month: month, today: today()),
-                  undo: ref.watch(undoRecurringPaymentProvider),
-                  onOpenRoute: (route) => unawaited(context.push(route)),
-                  today: today,
-                );
-              },
+              builder: (context, ref, _) => RecurringScreen(
+                watchMonth: ref.watch(watchRecurringMonthProvider),
+                categories: ref.watch(categoryRepositoryProvider),
+                markPaid: ref.watch(markRecurringPaidProvider),
+                undo: ref.watch(undoRecurringPaymentProvider),
+                onOpenRoute: (route) => unawaited(context.push(route)),
+                today: ref.watch(todayProvider),
+              ),
             ),
           ),
           GoRoute(

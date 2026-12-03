@@ -784,7 +784,7 @@
   },
   "recurringMarkPaidError": "No se pudo marcar como pagado. Intenta de nuevo.",
   "@recurringMarkPaidError": {
-    "description": "Snackbar when marking a fixed expense as paid fails."
+    "description": "Shown over the Confirmar pago button when saving the payment fails; the sheet stays open to try again."
   },
   "recurringUndoError": "No se pudo deshacer el pago. Intenta de nuevo.",
   "@recurringUndoError": {
@@ -805,5 +805,58 @@
   "recurringNewCancel": "Cancelar",
   "@recurringNewCancel": {
     "description": "Action that closes the new fixed expense screen."
+  },
+  "recurringPayOverline": "Confirmar pago de",
+  "@recurringPayOverline": {
+    "description": "Small line above the fixed expense name in the Confirmar pago sheet."
+  },
+  "recurringPayUsualLabel": "Valor habitual",
+  "@recurringPayUsualLabel": {
+    "description": "Label of the usual amount in the Confirmar pago sheet."
+  },
+  "recurringPayChangedLabel": "¿El valor cambió este mes?",
+  "@recurringPayChangedLabel": {
+    "description": "Question next to the switch that lets the user pay a different amount this month."
+  },
+  "recurringPayChangedHelp": "El cambio se aplicará solo a {month}.",
+  "@recurringPayChangedHelp": {
+    "description": "Text under the question, e.g. 'El cambio se aplicará solo a noviembre.'.",
+    "placeholders": {
+      "month": {
+        "type": "DateTime",
+        "format": "LLLL",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "recurringPayAmountLabel": "Valor pagado este mes",
+  "@recurringPayAmountLabel": {
+    "description": "Label of the field with the amount paid this month."
+  },
+  "recurringPayCurrency": "$",
+  "@recurringPayCurrency": {
+    "description": "Currency symbol before the amount paid (Colombian peso)."
+  },
+  "recurringPayUsualKept": "Tu valor habitual seguirá siendo {amount}.",
+  "@recurringPayUsualKept": {
+    "description": "Green note under the amount field, e.g. 'Tu valor habitual seguirá siendo $ 1.250.000.'. amount is already formatted.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "$ 1.250.000"
+      }
+    }
+  },
+  "recurringPayErrorZero": "Escribe un monto mayor a 0",
+  "@recurringPayErrorZero": {
+    "description": "Error under the amount field when it is empty or 0."
+  },
+  "recurringPayConfirm": "Confirmar pago",
+  "@recurringPayConfirm": {
+    "description": "Button of the Confirmar pago sheet."
+  },
+  "recurringPayClose": "Cerrar",
+  "@recurringPayClose": {
+    "description": "What screen readers hear for the close (x) button of the sheet."
   }
 }
