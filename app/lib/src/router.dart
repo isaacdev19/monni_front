@@ -58,6 +58,7 @@ final List<ShellTab> shellTabs = [
 ///                         «Editar topes»)
 /// /recurring/new          full screen over the shell, no bar («Nuevo
 ///                         gasto fijo»)
+/// /recurring/:id/edit     the same, for «Editar gasto fijo»
 /// ```
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -130,12 +131,29 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      // Full screen, over the shell, like «Editar topes». A placeholder
-      // until the form arrives.
+      // Full screen, over the shell, like «Editar topes»: a half-filled
+      // form does not share the screen with the tabs.
       GoRoute(
         path: recurringNewRoute,
-        builder: (context, state) => RecurringNewScreen(
-          onDone: () => _back(context, to: recurringRoute),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => RecurringFormScreen(
+            recurring: ref.watch(recurringRepositoryProvider),
+            categories: ref.watch(categoryRepositoryProvider),
+            today: ref.watch(todayProvider),
+            onDone: () => _back(context, to: recurringRoute),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: recurringEditPath,
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => RecurringFormScreen(
+            itemId: state.pathParameters['id'],
+            recurring: ref.watch(recurringRepositoryProvider),
+            categories: ref.watch(categoryRepositoryProvider),
+            today: ref.watch(todayProvider),
+            onDone: () => _back(context, to: recurringRoute),
+          ),
         ),
       ),
       // Full screen, over the shell: Figma 47:1292 has no bottom nav, and

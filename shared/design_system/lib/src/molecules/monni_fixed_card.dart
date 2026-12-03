@@ -27,7 +27,9 @@ enum MonniFixedCardStatus {
 /// name, when it is due or was paid, the amount and its action.
 ///
 /// Screen readers hear the card as one sentence (name, status, detail and
-/// amount) and the actions as separate buttons.
+/// amount) and the actions as separate buttons. With [onTap], a tap on the
+/// card outside its action calls it (e.g. to edit the expense), and screen
+/// readers hear that sentence as a button with [tapSemanticHint].
 class MonniFixedCard extends StatelessWidget {
   /// Creates the card.
   const MonniFixedCard({
@@ -45,6 +47,8 @@ class MonniFixedCard extends StatelessWidget {
     this.statusSemanticLabel,
     this.markPaidSemanticLabel,
     this.undoSemanticLabel,
+    this.onTap,
+    this.tapSemanticHint,
     super.key,
   });
 
@@ -94,11 +98,18 @@ class MonniFixedCard extends StatelessWidget {
   /// Arriendo». Defaults to [undoLabel].
   final String? undoSemanticLabel;
 
+  /// Called by a tap on the card outside its action. `null` makes the card
+  /// static.
+  final VoidCallback? onTap;
+
+  /// What screen readers say the tap does, e.g. «Editar». Optional.
+  final String? tapSemanticHint;
+
   @override
   Widget build(BuildContext context) {
     final colors = MonniColors.of(context);
     final spoken = [name, ?statusSemanticLabel, detail, amount].join(', ');
-    return Container(
+    final card = Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: colors.bg.surface,
@@ -123,6 +134,9 @@ class MonniFixedCard extends StatelessWidget {
                 children: [
                   Semantics(
                     label: spoken,
+                    button: onTap != null,
+                    hint: onTap == null ? null : tapSemanticHint,
+                    onTap: onTap,
                     excludeSemantics: true,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -155,6 +169,13 @@ class MonniFixedCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (onTap == null) return card;
+    // The action inside wins its own taps; the rest of the card is ours.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: card,
     );
   }
 

@@ -928,6 +928,21 @@ class ComponentsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
               ],
+              MonniFixedCard(
+                name: 'Tocable (abre editar)',
+                glyph: MonniIconGlyph.wifi,
+                tone: MonniCategoryTone.blue,
+                detail: 'Vence el 10 de noviembre',
+                amount: r'$ 89.900',
+                status: MonniFixedCardStatus.pending,
+                markPaidLabel: 'Marcar pagado',
+                paidLabel: 'Pagado',
+                undoLabel: 'Deshacer',
+                onMarkPaid: () {},
+                onTap: () {},
+                tapSemanticHint: 'Editar',
+              ),
+              const SizedBox(height: 10),
               const MonniFixedCard(
                 name: 'Deshabilitado (guardando)',
                 glyph: MonniIconGlyph.receipt,
@@ -982,6 +997,8 @@ class ComponentsPage extends StatelessWidget {
             ],
           ),
         ),
+        const _Padded(SectionTitle('MonniFormInputRow')),
+        const _Padded(_FormInputDemo()),
         const _Padded(SectionTitle('MonniAmountBox')),
         const _Padded(_AmountBoxDemo()),
         const _Padded(SectionTitle('MonniConfirmPaymentSheet')),
@@ -1372,4 +1389,78 @@ class _PaymentSheetDemoState extends State<_PaymentSheetDemo> {
     onClose: widget.onClose ?? () {},
     errorText: widget.errorText,
   );
+}
+
+/// «Nombre», «Monto» and «Día del mes» as the user types; the day shows
+/// its error outside 1 to 31.
+class _FormInputDemo extends StatefulWidget {
+  const _FormInputDemo();
+
+  @override
+  State<_FormInputDemo> createState() => _FormInputDemoState();
+}
+
+class _FormInputDemoState extends State<_FormInputDemo> {
+  final TextEditingController _name = TextEditingController();
+  final TextEditingController _amount = TextEditingController();
+  final TextEditingController _day = TextEditingController(text: '32');
+  final FocusNode _nameFocus = FocusNode();
+  final FocusNode _amountFocus = FocusNode();
+  final FocusNode _dayFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _day.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    for (final controller in [_name, _amount, _day]) {
+      controller.dispose();
+    }
+    for (final node in [_nameFocus, _amountFocus, _dayFocus]) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final day = int.tryParse(_day.text);
+    return MonniFormCard(
+      rows: [
+        MonniFormInputRow(
+          glyph: MonniIconGlyph.receipt,
+          label: 'Nombre',
+          controller: _name,
+          focusNode: _nameFocus,
+          placeholder: 'Ej. Arriendo',
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.next,
+        ),
+        MonniFormInputRow(
+          glyph: MonniIconGlyph.banknote,
+          label: 'Monto',
+          controller: _amount,
+          focusNode: _amountFocus,
+          placeholder: '0',
+          prefix: r'$',
+          keyboardType: TextInputType.number,
+          textInputAction: TextInputAction.next,
+        ),
+        MonniFormInputRow(
+          glyph: MonniIconGlyph.calendar,
+          label: 'Día del mes',
+          controller: _day,
+          focusNode: _dayFocus,
+          placeholder: '1 a 31',
+          keyboardType: TextInputType.number,
+          errorText: day != null && (day < 1 || day > 31)
+              ? 'Escribe un día entre 1 y 31'
+              : null,
+        ),
+      ],
+    );
+  }
 }

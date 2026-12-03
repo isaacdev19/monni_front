@@ -798,10 +798,6 @@
   "@recurringNewOverline": {
     "description": "Small line above the new fixed expense title."
   },
-  "recurringNewPlaceholder": "Muy pronto podrás crear tus gastos fijos aquí.",
-  "@recurringNewPlaceholder": {
-    "description": "Temporary text of the new fixed expense screen until its form exists."
-  },
   "recurringNewCancel": "Cancelar",
   "@recurringNewCancel": {
     "description": "Action that closes the new fixed expense screen."
@@ -858,5 +854,187 @@
   "recurringPayClose": "Cerrar",
   "@recurringPayClose": {
     "description": "What screen readers hear for the close (x) button of the sheet."
+  },
+  "recurringEditTitle": "Editar gasto fijo",
+  "@recurringEditTitle": {
+    "description": "Title of the screen that edits a fixed expense."
+  },
+  "recurringFormHelp": "Si el mes tiene menos días, el pago vence el último día del mes.",
+  "@recurringFormHelp": {
+    "description": "Help under the fixed expense form."
+  },
+  "recurringFormNameLabel": "Nombre",
+  "@recurringFormNameLabel": {
+    "description": "Label of the name row of the fixed expense form."
+  },
+  "recurringFormNamePlaceholder": "Ej. Arriendo",
+  "@recurringFormNamePlaceholder": {
+    "description": "Shown while the name is empty."
+  },
+  "recurringFormAmountLabel": "Monto",
+  "@recurringFormAmountLabel": {
+    "description": "Label of the amount row of the fixed expense form."
+  },
+  "recurringFormCurrency": "$",
+  "@recurringFormCurrency": {
+    "description": "Currency symbol before the amount."
+  },
+  "recurringFormAmountPlaceholder": "0",
+  "@recurringFormAmountPlaceholder": {
+    "description": "Shown after the symbol while the amount is empty."
+  },
+  "recurringFormCategoryLabel": "Categoría",
+  "@recurringFormCategoryLabel": {
+    "description": "Label of the category row of the fixed expense form."
+  },
+  "recurringFormCategoryPlaceholder": "Elige una categoría",
+  "@recurringFormCategoryPlaceholder": {
+    "description": "Shown while no category is chosen."
+  },
+  "recurringFormCategorySheetTitle": "Elige una categoría",
+  "@recurringFormCategorySheetTitle": {
+    "description": "Title of the sheet with the expense categories."
+  },
+  "recurringFormDayLabel": "Día del mes",
+  "@recurringFormDayLabel": {
+    "description": "Label of the due day row of the fixed expense form."
+  },
+  "recurringFormDayPlaceholder": "1 a 31",
+  "@recurringFormDayPlaceholder": {
+    "description": "Shown while the due day is empty."
+  },
+  "recurringFormStartLabel": "Desde",
+  "@recurringFormStartLabel": {
+    "description": "Label of the first month row; also the title of its month sheet."
+  },
+  "recurringFormEndLabel": "Hasta",
+  "@recurringFormEndLabel": {
+    "description": "Label of the last month row; also the title of its month sheet."
+  },
+  "recurringFormNoEnd": "Sin fecha de fin",
+  "@recurringFormNoEnd": {
+    "description": "Value of Hasta when the fixed expense has no last month, and the option that removes it."
+  },
+  "recurringFormMonth": "{month}",
+  "@recurringFormMonth": {
+    "description": "A month in the form, e.g. 'noviembre 2026'. The screen capitalizes the first letter.",
+    "placeholders": {
+      "month": {
+        "type": "DateTime",
+        "format": "LLLL y",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "recurringFormActiveLabel": "Activo",
+  "@recurringFormActiveLabel": {
+    "description": "Label of the switch that pauses a fixed expense."
+  },
+  "recurringFormActiveOn": "Se muestra cada mes",
+  "@recurringFormActiveOn": {
+    "description": "Under Activo while it is on."
+  },
+  "recurringFormActiveOff": "En pausa",
+  "@recurringFormActiveOff": {
+    "description": "Under Activo while it is off."
+  },
+  "recurringFormErrorName": "Escribe un nombre",
+  "@recurringFormErrorName": {
+    "description": "Error of an empty name."
+  },
+  "recurringFormErrorAmount": "Escribe un monto mayor a 0",
+  "@recurringFormErrorAmount": {
+    "description": "Error of an empty or zero amount."
+  },
+  "recurringFormErrorDay": "Escribe un día entre 1 y 31",
+  "@recurringFormErrorDay": {
+    "description": "Error of a due day that is empty or out of 1 to 31."
+  },
+  "recurringFormErrorEndBeforeStart": "Elige un mes igual o posterior a Desde",
+  "@recurringFormErrorEndBeforeStart": {
+    "description": "Error on Hasta when it comes before Desde."
+  },
+  "recurringFormSaveNew": "Guardar gasto fijo",
+  "@recurringFormSaveNew": {
+    "description": "Button that creates the fixed expense."
+  },
+  "recurringFormSaveEdit": "Guardar cambios",
+  "@recurringFormSaveEdit": {
+    "description": "Button that saves the edited fixed expense."
+  },
+  "recurringFormDelete": "Eliminar gasto fijo",
+  "@recurringFormDelete": {
+    "description": "Action that deletes the fixed expense being edited."
+  },
+  "recurringDeleteTitle": "¿Eliminar este gasto fijo?",
+  "@recurringDeleteTitle": {
+    "description": "Title of the dialog that confirms deleting a fixed expense."
+  },
+  "recurringDeleteMessage": "Dejará de aparecer cada mes. Los pagos que ya registraste se conservan en Movimientos.",
+  "@recurringDeleteMessage": {
+    "description": "Text of the delete dialog."
+  },
+  "recurringDeleteConfirm": "Eliminar",
+  "@recurringDeleteConfirm": {
+    "description": "Button of the dialog that deletes."
+  },
+  "recurringDeleteCancel": "Cancelar",
+  "@recurringDeleteCancel": {
+    "description": "Button of the dialog that keeps the fixed expense."
+  },
+  "recurringFormDiscardTitle": "¿Descartar los cambios?",
+  "@recurringFormDiscardTitle": {
+    "description": "Title of the sheet shown when leaving the form with unsaved changes."
+  },
+  "recurringFormDiscardAction": "Descartar",
+  "@recurringFormDiscardAction": {
+    "description": "Button that leaves without saving."
+  },
+  "recurringFormKeepEditing": "Seguir editando",
+  "@recurringFormKeepEditing": {
+    "description": "Button that stays in the form."
+  },
+  "recurringFormSaveError": "No se pudo guardar el gasto fijo. Intenta de nuevo.",
+  "@recurringFormSaveError": {
+    "description": "Shown when saving fails."
+  },
+  "recurringFormDeleteError": "No se pudo eliminar el gasto fijo. Intenta de nuevo.",
+  "@recurringFormDeleteError": {
+    "description": "Shown when deleting fails."
+  },
+  "recurringFormCategoryUnavailable": "Esa categoría ya no está disponible. Elige otra.",
+  "@recurringFormCategoryUnavailable": {
+    "description": "Shown when the chosen category was archived or deleted meanwhile."
+  },
+  "recurringFormLoadError": "No se pudo cargar el gasto fijo.",
+  "@recurringFormLoadError": {
+    "description": "Shown when the fixed expense to edit cannot be read."
+  },
+  "recurringFormNotFound": "Este gasto fijo ya no existe.",
+  "@recurringFormNotFound": {
+    "description": "Shown when the fixed expense to edit was deleted."
+  },
+  "recurringMonthSheetMonth": "{month}",
+  "@recurringMonthSheetMonth": {
+    "description": "A month in the month sheet grid, e.g. 'noviembre'. The sheet capitalizes the first letter.",
+    "placeholders": {
+      "month": {
+        "type": "DateTime",
+        "format": "LLLL",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "recurringMonthSheetPreviousYear": "Año anterior",
+  "@recurringMonthSheetPreviousYear": {
+    "description": "What screen readers hear for the arrow that shows the previous year."
+  },
+  "recurringMonthSheetNextYear": "Año siguiente",
+  "@recurringMonthSheetNextYear": {
+    "description": "What screen readers hear for the arrow that shows the next year."
+  },
+  "recurringCardEditHint": "Editar",
+  "@recurringCardEditHint": {
+    "description": "What screen readers say a tap on a fixed expense card does."
   }
 }

@@ -16,6 +16,7 @@ MonniFixedCard pendingCard(
   required Category? category,
   required AppLocalizations l10n,
   required VoidCallback? onMarkPaid,
+  VoidCallback? onEdit,
 }) {
   final item = occurrence.item;
   final due = _day(occurrence.dueDate);
@@ -50,6 +51,8 @@ MonniFixedCard pendingCard(
     paidLabel: l10n.recurringPaidBadge,
     undoLabel: l10n.recurringUndo,
     onMarkPaid: onMarkPaid,
+    onTap: onEdit,
+    tapSemanticHint: l10n.recurringCardEditHint,
     statusSemanticLabel: spoken,
     markPaidSemanticLabel: l10n.recurringMarkPaidSemantic(item.name),
     undoSemanticLabel: l10n.recurringUndoSemantic(item.name),
@@ -63,6 +66,7 @@ MonniFixedCard paidCard(
   required Category? category,
   required AppLocalizations l10n,
   required VoidCallback? onUndo,
+  VoidCallback? onEdit,
 }) {
   final icon = category?.icon ?? CategoryIcon.receipt;
   return MonniFixedCard(
@@ -77,6 +81,8 @@ MonniFixedCard paidCard(
     paidLabel: l10n.recurringPaidBadge,
     undoLabel: l10n.recurringUndo,
     onUndo: onUndo,
+    onTap: onEdit,
+    tapSemanticHint: l10n.recurringCardEditHint,
     statusSemanticLabel: l10n.recurringPaidBadge,
     markPaidSemanticLabel: l10n.recurringMarkPaidSemantic(entry.name),
     undoSemanticLabel: l10n.recurringUndoSemantic(entry.name),

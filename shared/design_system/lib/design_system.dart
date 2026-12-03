@@ -29,6 +29,7 @@ export 'src/molecules/monni_count_tabs.dart';
 export 'src/molecules/monni_delta_pill.dart';
 export 'src/molecules/monni_empty_state.dart';
 export 'src/molecules/monni_fixed_card.dart';
+export 'src/molecules/monni_form_input_row.dart';
 export 'src/molecules/monni_form_row.dart';
 export 'src/molecules/monni_highlight_card.dart';
 export 'src/molecules/monni_limit_field.dart';

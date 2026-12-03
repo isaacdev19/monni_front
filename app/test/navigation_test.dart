@@ -318,7 +318,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_location(tester), recurringNewRoute);
-    expect(find.byType(RecurringNewScreen), findsOneWidget);
+    expect(find.byType(RecurringFormScreen), findsOneWidget);
+    expect(find.text(_l10n.recurringNewTitle), findsOneWidget);
     expect(find.byType(MonniBottomNav).hitTestable(), findsNothing);
 
     await tester.tap(find.text(_l10n.recurringNewCancel));
@@ -378,6 +379,72 @@ void main() {
           .count,
       1,
     );
+  });
+
+  testWidgets('a fixed expense made in the form shows on Gastos fijos; '
+      'its card opens /recurring/<id>/edit, where it is deleted', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+    Future<void> settle() async {
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
+
+    final home = (await tester.runAsync(
+      () => container
+          .read(categoryRepositoryProvider)
+          .watchCategories(EntryKind.expense)
+          .first,
+    ))!.first;
+    await tester.tap(_tabLabel(_l10n.shellNavRecurring));
+    await settle();
+    await tester.tap(find.text(_l10n.recurringEmptyAction));
+    await settle();
+
+    Finder field(String label) => find.descendant(
+      of: find.widgetWithText(MonniFormInputRow, label),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(field(_l10n.recurringFormNameLabel), 'Arriendo');
+    await tester.enterText(field(_l10n.recurringFormAmountLabel), '1250000');
+    await tester.enterText(field(_l10n.recurringFormDayLabel), '28');
+    await tester.tap(find.text(_l10n.recurringFormCategoryPlaceholder));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(MonniCategoryOption),
+        matching: find.text(home.name),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.recurringFormSaveNew));
+    await settle();
+
+    expect(_location(tester), recurringRoute);
+    expect(find.text('Arriendo'), findsOneWidget);
+    final item = (await tester.runAsync(
+      () => container.read(recurringRepositoryProvider).watchAll().first,
+    ))!.single;
+
+    await tester.tap(find.text('Arriendo'));
+    await settle();
+
+    expect(_location(tester), recurringEditRoute(item.id));
+    expect(find.text(_l10n.recurringEditTitle), findsOneWidget);
+    expect(find.byType(MonniBottomNav).hitTestable(), findsNothing);
+
+    await tester.tap(find.text(_l10n.recurringFormDelete));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.recurringDeleteConfirm));
+    await settle();
+
+    expect(_location(tester), recurringRoute);
+    expect(find.text('Arriendo'), findsNothing);
+    expect(find.text(_l10n.recurringEmptyTitle), findsOneWidget);
   });
 
   testWidgets('saving a limit returns to Presupuesto with it', (tester) async {

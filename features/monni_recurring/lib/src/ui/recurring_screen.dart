@@ -14,13 +14,15 @@ import 'package:monni_recurring/src/domain/watch_recurring_month.dart';
 import 'package:monni_recurring/src/ui/recurring_card.dart';
 import 'package:monni_recurring/src/ui/recurring_pay_sheet.dart';
 import 'package:monni_recurring/src/ui/recurring_routes.dart';
+import 'package:monni_recurring/src/ui/recurring_text.dart';
 
 /// «Gastos fijos»: the fixed expenses of the current month (Figma 12:426
 /// and the states in 50:1261): tabs Pendientes and Pagados with their
 /// counters, the summary, the cards and the empty states.
 ///
-/// «Marcar pagado» opens «Confirmar pago» ([RecurringPaySheet]). The
-/// screen reads only what it receives; `app` decides where routes go.
+/// «Marcar pagado» opens «Confirmar pago» ([RecurringPaySheet]); a tap on
+/// the rest of a card opens its edit route. The screen reads only what it
+/// receives; `app` decides where routes go.
 class RecurringScreen extends StatefulWidget {
   /// Creates the screen.
   const RecurringScreen({
@@ -143,6 +145,9 @@ class _RecurringScreenState extends State<RecurringScreen>
 
   void _openNew() => widget.onOpenRoute(recurringNewRoute);
 
+  void _openEdit(String itemId) =>
+      widget.onOpenRoute(recurringEditRoute(itemId));
+
   /// Opens «Confirmar pago». Its card's button is disabled while it is
   /// open, so a double tap opens one sheet.
   Future<void> _markPaid(RecurringItem item) async {
@@ -217,7 +222,7 @@ class _RecurringScreenState extends State<RecurringScreen>
           padding: EdgeInsets.fromLTRB(22, 28, 22, bottom + 40),
           children: [
             MonniPageHeader(
-              overline: _capitalized(month),
+              overline: capitalized(month),
               title: l10n.recurringScreenTitle,
               trailingActionLabel: showsList ? l10n.recurringAddAction : null,
               onTrailingAction: showsList ? _openNew : null,
@@ -309,6 +314,7 @@ class _RecurringScreenState extends State<RecurringScreen>
           onMarkPaid: _busy.contains(occurrence.item.id)
               ? null
               : () => unawaited(_markPaid(occurrence.item)),
+          onEdit: () => _openEdit(occurrence.item.id),
         ),
     ]);
   }
@@ -332,6 +338,10 @@ class _RecurringScreenState extends State<RecurringScreen>
           onUndo: _busy.contains(entry.payment.recurringItemId)
               ? null
               : () => unawaited(_undo(entry)),
+          // A payment of a deleted item has nothing left to edit.
+          onEdit: entry.item == null
+              ? null
+              : () => _openEdit(entry.payment.recurringItemId),
         ),
     ]);
   }
@@ -343,8 +353,4 @@ class _RecurringScreenState extends State<RecurringScreen>
       card,
     ],
   ];
-
-  /// «noviembre 2026» → «Noviembre 2026».
-  static String _capitalized(String text) =>
-      text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 }
