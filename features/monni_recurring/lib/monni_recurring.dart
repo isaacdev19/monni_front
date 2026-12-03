@@ -20,7 +20,7 @@ export 'src/domain/recurring_schedule.dart';
 export 'src/domain/recurring_status.dart';
 export 'src/domain/undo_recurring_payment.dart';
 export 'src/domain/watch_recurring_month.dart';
-export 'src/ui/recurring_new_screen.dart';
+export 'src/ui/recurring_form_screen.dart';
 export 'src/ui/recurring_pay_sheet.dart';
 export 'src/ui/recurring_routes.dart';
 export 'src/ui/recurring_screen.dart';

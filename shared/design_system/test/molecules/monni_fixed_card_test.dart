@@ -14,6 +14,7 @@ MonniFixedCard _card({
   String amount = r'$ 1.250.000',
   VoidCallback? onMarkPaid,
   VoidCallback? onUndo,
+  VoidCallback? onTap,
   String? statusSemanticLabel,
 }) => MonniFixedCard(
   name: name,
@@ -30,6 +31,8 @@ MonniFixedCard _card({
   statusSemanticLabel: statusSemanticLabel,
   markPaidSemanticLabel: 'Marcar pagado: $name',
   undoSemanticLabel: 'Deshacer pago: $name',
+  onTap: onTap,
+  tapSemanticHint: 'Editar',
 );
 
 Future<void> _pump(WidgetTester tester, Widget card, {double width = 346}) =>
@@ -218,5 +221,50 @@ void main() {
     final amount = tester.widget<Text>(find.text(r'$ 123.456.789.012'));
     expect(amount.style!.fontSize, lessThan(13));
     expect(amount.style!.fontSize, greaterThanOrEqualTo(11));
+  });
+
+  testWidgets('onTap: a tap on the card calls it, the action keeps its own', (
+    tester,
+  ) async {
+    var cardTaps = 0;
+    var markTaps = 0;
+    await _pump(
+      tester,
+      _card(onTap: () => cardTaps++, onMarkPaid: () => markTaps++),
+    );
+
+    await tester.tap(find.text('Arriendo'));
+    await tester.tap(find.byType(MonniCategoryTile));
+    await tester.tap(find.text('Marcar pagado'));
+
+    expect(cardTaps, 2);
+    expect(markTaps, 1);
+  });
+
+  testWidgets('onTap: screen readers hear the sentence as a button that '
+      'edits', (tester) async {
+    final handle = tester.ensureSemantics();
+    var taps = 0;
+    await _pump(tester, _card(onTap: () => taps++));
+
+    final sentence = find.bySemanticsLabel(RegExp('^Arriendo, '));
+    expect(
+      tester.getSemantics(sentence),
+      isSemantics(isButton: true, hint: 'Editar', hasTapAction: true),
+    );
+    tester.semantics.tap(find.semantics.byLabel(RegExp('^Arriendo, ')));
+    expect(taps, 1);
+    handle.dispose();
+  });
+
+  testWidgets('without onTap the sentence is not a button', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, _card());
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('^Arriendo, '))),
+      isSemantics(isButton: false, hint: '', hasTapAction: false),
+    );
+    handle.dispose();
   });
 }

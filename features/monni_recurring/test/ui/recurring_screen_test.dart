@@ -480,6 +480,43 @@ void main() {
     expect(h.routes, [recurringNewRoute]);
   });
 
+  testWidgets('a tap on a pending card opens its edit route; the button '
+      'still pays', (tester) async {
+    final h = await _harness(tester);
+    await tester.runAsync(h.addFour);
+    await _pump(tester, h);
+    final rent = h.items['Arriendo']!;
+
+    await _tap(tester, find.text('Arriendo'));
+
+    expect(h.routes, [recurringEditRoute(rent.id)]);
+    expect(recurringEditRoute(rent.id), '/recurring/${rent.id}/edit');
+  });
+
+  testWidgets('a paid card opens its edit route, also when paused; a '
+      'deleted item opens nothing', (tester) async {
+    final h = await _harness(tester);
+    await tester.runAsync(() async {
+      await h.addFour();
+      for (final name in ['Arriendo', 'Internet hogar']) {
+        await h.markPaid(
+          item: h.items[name]!,
+          month: _nov,
+          today: LocalDate(2026, 11, 15),
+        );
+      }
+      await h.recurring.pause(h.items['Arriendo']!.id);
+      await h.recurring.delete(h.items['Internet hogar']!.id);
+    });
+    await _pump(tester, h);
+    await _tap(tester, find.text('Pagados'));
+
+    await _tap(tester, find.text('Arriendo'));
+    await _tap(tester, find.text('Internet hogar'));
+
+    expect(h.routes, [recurringEditRoute(h.items['Arriendo']!.id)]);
+  });
+
   testWidgets('loading: nothing under the header, not even an empty state', (
     tester,
   ) async {

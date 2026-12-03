@@ -1,9 +1,11 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:monni_categories/monni_categories.dart';
+import 'package:monni_categories/src/domain/category.dart';
+import 'package:monni_categories/src/ui/category_visual.dart';
 
 /// Opens the sheet with every category in [categories] and returns the one
-/// the user taps, or null if they close it.
+/// the user taps, or null if they close it. The one with [selectedId]
+/// shows its check. Used by «Registrar» and by the fixed expense form.
 Future<Category?> showCategorySheet(
   BuildContext context, {
   required String title,

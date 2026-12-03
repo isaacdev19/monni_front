@@ -164,6 +164,10 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(
+      tester.getSemantics(find.byType(MonniFormRow)),
+      isSemantics(isLiveRegion: true),
+    );
     handle.dispose();
   });
 
