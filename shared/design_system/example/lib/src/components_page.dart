@@ -811,6 +811,13 @@ class ComponentsPage extends StatelessWidget {
             description: 'Puedes ajustar los topes cuando quieras con Editar.',
           ),
         ),
+        const _Padded(
+          MonniNotice(
+            title: 'Todo al día',
+            description: 'No tienes pagos fijos pendientes este mes.',
+            variant: MonniNoticeVariant.card,
+          ),
+        ),
         const _Padded(SectionTitle('MonniLimitField · MonniLimitRow')),
         _Padded(
           Text(
@@ -861,6 +868,79 @@ class ComponentsPage extends StatelessWidget {
               MonniHighlightCard(
                 label: 'Próximos pagos',
                 value: r'$ 999.999.999.999',
+              ),
+            ],
+          ),
+        ),
+        const _Padded(SectionTitle('MonniBillCard · MonniBillRow')),
+        _Padded(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MonniBillRow(
+                cards: [
+                  for (final (status, name, date, amount, glyph, tone) in [
+                    (
+                      MonniBillStatus.overdue,
+                      'Arriendo',
+                      'Venció 05 Nov',
+                      r'$ 1.250.000',
+                      MonniIconGlyph.house,
+                      MonniCategoryTone.lilac,
+                    ),
+                    (
+                      MonniBillStatus.dueToday,
+                      'Internet hogar',
+                      'Vence hoy',
+                      r'$ 89.900',
+                      MonniIconGlyph.wifi,
+                      MonniCategoryTone.blue,
+                    ),
+                    (
+                      MonniBillStatus.upcoming,
+                      'Energía',
+                      '12 Nov',
+                      r'$ 142.300',
+                      MonniIconGlyph.bolt,
+                      MonniCategoryTone.yellow,
+                    ),
+                  ])
+                    MonniBillCard(
+                      name: name,
+                      glyph: glyph,
+                      tone: tone,
+                      dateLabel: date,
+                      amount: amount,
+                      status: status,
+                      semanticLabel: '$name, $date, $amount',
+                      semanticHint: 'Confirmar pago',
+                      onTap: () {},
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              const MonniBillRow(
+                cards: [
+                  MonniBillCard(
+                    name: 'Una sola tarjeta',
+                    glyph: MonniIconGlyph.receipt,
+                    tone: MonniCategoryTone.green,
+                    dateLabel: '20 Nov',
+                    amount: r'$ 50.000',
+                    status: MonniBillStatus.upcoming,
+                    semanticLabel: 'Una sola tarjeta',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              const MonniBillCard(
+                name: 'Medicina prepagada familiar con odontología',
+                glyph: MonniIconGlyph.heart,
+                tone: MonniCategoryTone.coral,
+                dateLabel: '28 Nov',
+                amount: r'$ 999.999.999',
+                status: MonniBillStatus.upcoming,
+                semanticLabel: 'Ancho completo, sin toque',
               ),
             ],
           ),

@@ -63,4 +63,58 @@ void main() {
     expect(node.label, contains(_description));
     handle.dispose();
   });
+
+  testWidgets('card: white with a border, the check in a green-soft well', (
+    tester,
+  ) async {
+    await pumpThemed(
+      tester,
+      const SizedBox(
+        width: 346,
+        child: MonniNotice(
+          title: 'Todo al día',
+          description: 'No tienes pagos fijos pendientes este mes.',
+          variant: MonniNoticeVariant.card,
+        ),
+      ),
+    );
+
+    final boxes = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(MonniNotice),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((box) => box.decoration as BoxDecoration)
+        .toList();
+    expect(boxes.first.color, colors.bg.surface);
+    expect((boxes.first.border! as Border).top.color, colors.border.card);
+    expect(boxes.first.borderRadius, BorderRadius.circular(18));
+    // The well around the check.
+    expect(boxes[1].color, colors.brand.greenSoft);
+    expect(
+      tester.getSize(
+        find.ancestor(
+          of: find.byType(MonniIcon),
+          matching: find.byType(Container),
+        ),
+      ),
+      const Size(37, 37),
+    );
+    expect(
+      tester.widget<MonniIcon>(find.byType(MonniIcon)).color,
+      colors.brand.green,
+    );
+    final title = tester.widget<Text>(find.text('Todo al día'));
+    expect(title.style!.fontWeight, FontWeight.w500);
+    expect(title.style!.color, colors.text.primary);
+    expect(
+      tester
+          .widget<Text>(find.text('No tienes pagos fijos pendientes este mes.'))
+          .style!
+          .color,
+      colors.text.secondary,
+    );
+  });
 }

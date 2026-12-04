@@ -381,6 +381,68 @@ void main() {
     );
   });
 
+  testWidgets('Inicio shows the next fixed payment; a tap pays it, «Todo al '
+      'día» follows and «Ver todos» opens Gastos fijos with it in Pagados', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+    await tester.runAsync(() async {
+      final home =
+          (await container
+                  .read(categoryRepositoryProvider)
+                  .watchCategories(EntryKind.expense)
+                  .first)
+              .first;
+      await container
+          .read(recurringRepositoryProvider)
+          .create(
+            RecurringItemInput(
+              name: 'Arriendo',
+              amount: const Money(1250000),
+              categoryId: home.id,
+              dayOfMonth: 1,
+              startMonth: LocalDate.today().yearMonth,
+            ),
+          );
+    });
+    Future<void> settle() async {
+      for (var i = 0; i < 3; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
+
+    await settle();
+    expect(_location(tester), homeRoute);
+    expect(find.text(_l10n.homeUpcomingTitle), findsOneWidget);
+    expect(find.byType(MonniBillCard), findsOneWidget);
+
+    await tester.tap(find.text('Arriendo'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RecurringPaySheet), findsOneWidget);
+    expect(find.text(_l10n.recurringPayConfirm).hitTestable(), findsOneWidget);
+
+    await tester.tap(find.text(_l10n.recurringPayConfirm));
+    await settle();
+    expect(find.byType(RecurringPaySheet), findsNothing);
+    expect(find.byType(MonniBillCard), findsNothing);
+    expect(find.text(_l10n.recurringAllPaidTitle), findsOneWidget);
+
+    await tester.tap(find.text(_l10n.homeSeeAll).first);
+    await settle();
+    expect(_location(tester), recurringRoute);
+    expect(_selectedIndex(tester), 3);
+    expect(
+      tester
+          .widget<MonniCountTabs>(find.byType(MonniCountTabs))
+          .tabs
+          .last
+          .count,
+      1,
+    );
+  });
+
   testWidgets('a fixed expense made in the form shows on Gastos fijos; '
       'its card opens /recurring/<id>/edit, where it is deleted', (
     tester,

@@ -24,6 +24,7 @@ export 'src/ui/recurring_form_screen.dart';
 export 'src/ui/recurring_pay_sheet.dart';
 export 'src/ui/recurring_routes.dart';
 export 'src/ui/recurring_screen.dart';
+export 'src/ui/upcoming_recurring.dart';
 
 /// Route of the recurring items tab.
 const String recurringRoute = '/recurring';
