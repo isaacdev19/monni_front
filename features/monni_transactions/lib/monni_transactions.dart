@@ -17,11 +17,6 @@ export 'src/domain/transaction_repository.dart';
 export 'src/domain/watch_month_overview.dart';
 export 'src/ui/amount_input_formatter.dart';
 export 'src/ui/movements/latest_movements.dart';
-export 'src/ui/new_transaction/new_transaction_screen.dart';
+export 'src/ui/transaction_form/transaction_form_screen.dart';
+export 'src/ui/transaction_routes.dart';
 export 'src/ui/transactions_screen.dart';
-
-/// Route of the transactions tab.
-const String transactionsRoute = '/transactions';
-
-/// Route of the register-transaction screen.
-const String newTransactionRoute = '/transactions/new';

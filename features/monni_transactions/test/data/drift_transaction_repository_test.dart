@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infrastructure/infrastructure.dart';
 import 'package:monni_categories/monni_categories.dart';
@@ -217,16 +218,47 @@ void main() {
       );
     });
 
-    test('update rejects a kind that does not match the category', () async {
+    test('update rejects a category of the other kind', () async {
       final created = await repository.create(input());
 
       await expectLater(
-        repository.update(
-          created.id,
-          input(kind: EntryKind.income, categoryId: market.id),
-        ),
+        repository.update(created.id, input(categoryId: salary.id)),
         throwsA(isA<TransactionCategoryKindMismatch>()),
       );
+    });
+
+    test('update never changes the kind, and writes nothing', () async {
+      final expense = await repository.create(input());
+      final income = await repository.create(input(kind: EntryKind.income));
+
+      await expectLater(
+        repository.update(
+          expense.id,
+          input(kind: EntryKind.income, pesos: 9000),
+        ),
+        throwsA(
+          isA<TransactionKindChanged>().having((f) => f.id, 'id', expense.id),
+        ),
+      );
+      await expectLater(
+        repository.update(income.id, input()),
+        throwsA(isA<TransactionKindChanged>()),
+      );
+      expect(await repository.findById(expense.id), expense);
+      expect(await repository.findById(income.id), income);
+    });
+
+    test('a plain transaction can move to another month', () async {
+      final created = await repository.create(input());
+
+      final moved = await repository.update(
+        created.id,
+        input(date: '2026-10-31'),
+      );
+
+      expect(moved.date, LocalDate(2026, 10, 31));
+      expect(await monthDates('2026-11'), isEmpty);
+      expect(await monthDates('2026-10'), ['2026-10-31']);
     });
 
     test('update of an unknown or deleted id is not found', () async {
@@ -784,11 +816,93 @@ void main() {
               .having((f) => f.month, 'month', nov),
         ),
       );
-      final december = await repository.create(payment(date: '2026-12-03'));
+      // A plain November expense that becomes the item's payment.
+      final plain = await repository.create(input(date: '2026-11-25'));
       await expectLater(
-        repository.update(december.id, payment(date: '2026-11-25')),
+        repository.update(plain.id, payment(date: '2026-11-25')),
         throwsA(isA<TransactionRecurringAlreadyPaid>()),
       );
+    });
+
+    test(
+      'a payment changes its day, amount and note within its month',
+      () async {
+        final paid = await repository.payRecurring(payment());
+
+        final edited = await repository.update(
+          paid.id,
+          payment(date: '2026-11-30', pesos: 1300000),
+        );
+
+        expect(edited.date, LocalDate(2026, 11, 30));
+        expect(edited.amount, const Money(1300000));
+        expect(edited.recurringItemId, rent);
+        expect(edited.isFixed, isTrue);
+        expect(edited.updatedAt.isAfter(paid.updatedAt), isTrue);
+        expect((await repository.findRecurringPayment(rent, nov))!.id, paid.id);
+      },
+    );
+
+    test(
+      'a payment never moves to another month, and writes nothing',
+      () async {
+        final paid = await repository.payRecurring(payment());
+
+        for (final date in ['2026-12-01', '2026-10-31', '2027-11-03']) {
+          await expectLater(
+            repository.update(paid.id, payment(date: date)),
+            throwsA(
+              isA<TransactionPaymentMonthChanged>()
+                  .having((f) => f.id, 'id', paid.id)
+                  .having((f) => f.month, 'month', nov),
+            ),
+          );
+        }
+        expect(await repository.findById(paid.id), paid);
+      },
+    );
+
+    test('the payment of a deleted item can still be edited', () async {
+      final paid = await repository.payRecurring(payment());
+      await (db.update(db.recurringItems)..where((r) => r.id.equals(rent)))
+          .write(RecurringItemsCompanion(deletedAt: Value(DateTime.utc(2026))));
+
+      final edited = await repository.update(paid.id, payment(pesos: 1250000));
+
+      expect(edited.amount, const Money(1250000));
+      expect(edited.recurringItemId, rent);
+      // Linking another transaction to the deleted item is still refused.
+      final plain = await repository.create(input(date: '2026-12-02'));
+      await expectLater(
+        repository.update(plain.id, payment(date: '2026-12-02')),
+        throwsA(isA<TransactionRecurringItemNotFound>()),
+      );
+    });
+
+    test('restore brings an undone payment back', () async {
+      final paid = await repository.payRecurring(payment());
+      await repository.undoRecurringPayment(rent, nov);
+
+      await repository.restore(paid.id);
+
+      expect((await repository.findRecurringPayment(rent, nov))!.id, paid.id);
+    });
+
+    test('restore of a payment whose month was paid again clashes', () async {
+      final first = await repository.payRecurring(payment());
+      await repository.undoRecurringPayment(rent, nov);
+      final second = await repository.payRecurring(payment(date: '2026-11-04'));
+
+      await expectLater(
+        repository.restore(first.id),
+        throwsA(
+          isA<TransactionRecurringAlreadyPaid>()
+              .having((f) => f.recurringItemId, 'item', rent)
+              .having((f) => f.month, 'month', nov),
+        ),
+      );
+      expect((await repository.findById(first.id))!.isDeleted, isTrue);
+      expect((await repository.findRecurringPayment(rent, nov))!.id, second.id);
     });
 
     test('findRecurringPayment: the live one of that month only', () async {

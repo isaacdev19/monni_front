@@ -170,6 +170,17 @@ class ComponentsPage extends StatelessWidget {
               ),
             ),
           ),
+        // Read-only: the kind of a saved movement cannot change.
+        const _Padded(
+          Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: MonniSegmentedControl(
+              segments: _kindSegments,
+              selectedIndex: 0,
+              onChanged: null,
+            ),
+          ),
+        ),
         const _Padded(SectionTitle('MonniCategoryOption')),
         _Padded(
           Row(
@@ -194,6 +205,33 @@ class ComponentsPage extends StatelessWidget {
         const _AmountDemo(text: ''),
         const _AmountDemo(text: '1.344.400'),
         const _AmountDemo(text: '999.999.999.999'),
+        const _AmountDemo(text: '0', errorText: 'Escribe un monto mayor a 0'),
+        const _Padded(SectionTitle('MonniSnackBar')),
+        _Padded(
+          Column(
+            children: [
+              MonniSnackBar(
+                message: 'Movimiento eliminado',
+                actionLabel: 'Deshacer',
+                onAction: () {},
+              ),
+              const SizedBox(height: 12),
+              const MonniSnackBar(message: 'Pago deshecho'),
+              const SizedBox(height: 12),
+              Builder(
+                builder: (context) => MonniTextAction(
+                  label: 'Mostrar snackbar',
+                  onPressed: () => MonniSnackBar.show(
+                    ScaffoldMessenger.of(context),
+                    message: 'Movimiento eliminado',
+                    actionLabel: 'Deshacer',
+                    onAction: () {},
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
         const _Padded(
           SectionTitle('MonniFormCard · MonniFormRow · MonniNoteField'),
         ),
@@ -1206,9 +1244,10 @@ class _NavDemoState extends State<_NavDemo> {
 
 /// The text controller lives here, in the example: the field is stateless.
 class _AmountDemo extends StatefulWidget {
-  const _AmountDemo({required this.text});
+  const _AmountDemo({required this.text, this.errorText});
 
   final String text;
+  final String? errorText;
 
   @override
   State<_AmountDemo> createState() => _AmountDemoState();
@@ -1230,6 +1269,7 @@ class _AmountDemoState extends State<_AmountDemo> {
     label: 'Monto',
     currencySymbol: r'$',
     controller: _controller,
+    errorText: widget.errorText,
   );
 }
 

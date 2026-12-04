@@ -40,6 +40,7 @@ export 'src/molecules/monni_nav_item.dart';
 export 'src/molecules/monni_note_field.dart';
 export 'src/molecules/monni_notice.dart';
 export 'src/molecules/monni_segmented_control.dart';
+export 'src/molecules/monni_snack_bar.dart';
 export 'src/molecules/monni_stat_tile.dart';
 export 'src/molecules/monni_total_row.dart';
 export 'src/organisms/monni_bill_row.dart';

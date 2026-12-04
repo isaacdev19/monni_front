@@ -25,9 +25,14 @@ class TransactionsScreen extends StatefulWidget {
   const TransactionsScreen({
     required this.transactions,
     required this.categories,
+    this.onOpenRoute,
     this.today,
     super.key,
   });
+
+  /// Opens a route, e.g. the edit screen of a tapped movement. `app`
+  /// navigates; without it the rows do not react to taps.
+  final ValueChanged<String>? onOpenRoute;
 
   /// Reads the month's movements and summary.
   final TransactionRepository transactions;
@@ -306,6 +311,7 @@ class _TransactionsScreenState extends State<TransactionsScreen>
     _categories?.of(transaction),
     l10n,
     spacing: MonniMovementRowSpacing.card,
+    onOpenRoute: widget.onOpenRoute,
   );
 
   /// «noviembre 2026» → «Noviembre 2026».

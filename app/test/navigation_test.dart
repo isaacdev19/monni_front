@@ -133,7 +133,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_location(tester), newTransactionRoute);
-    expect(find.byType(NewTransactionScreen), findsOneWidget);
+    expect(find.byType(TransactionFormScreen), findsOneWidget);
     expect(find.text(_l10n.transactionsNewTitle), findsOneWidget);
     expect(find.byType(MonniBottomNav), findsOneWidget);
     expect(_selectedIndex(tester), 1);
@@ -157,7 +157,7 @@ void main() {
 
     await tester.tap(find.byType(MonniAddButton));
     await tester.pumpAndSettle();
-    expect(find.byType(NewTransactionScreen), findsOneWidget);
+    expect(find.byType(TransactionFormScreen), findsOneWidget);
 
     await _systemBack(tester);
     expect(_location(tester), budgetRoute);

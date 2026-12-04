@@ -61,6 +61,7 @@ Future<_Harness> _pump(
   Future<void> Function(_Harness harness)? seed,
   LocalDate? today,
   Size size = const Size(390, 1800),
+  ValueChanged<String>? onOpenRoute,
 }) async {
   tester.view
     ..physicalSize = size
@@ -86,6 +87,7 @@ Future<_Harness> _pump(
       home: TransactionsScreen(
         transactions: harness.transactions,
         categories: categories,
+        onOpenRoute: onOpenRoute,
         today: () => today ?? _today,
       ),
     ),
@@ -350,7 +352,27 @@ void main() {
     );
   });
 
-  testWidgets('tapping a row does nothing yet', (tester) async {
+  testWidgets('tapping a row opens its edit route', (tester) async {
+    final opened = <String>[];
+    late Transaction market;
+    await _pump(
+      tester,
+      seed: (h) async => market = await h.add(
+        tester,
+        category: 'Mercado',
+        pesos: 1000,
+        day: 4,
+      ),
+      onOpenRoute: opened.add,
+    );
+
+    await tester.tap(find.byType(MonniMovementRow));
+    await tester.pumpAndSettle();
+
+    expect(opened, ['/transactions/${market.id}/edit']);
+  });
+
+  testWidgets('without onOpenRoute a row does not react', (tester) async {
     await _pump(
       tester,
       seed: (h) => h.add(tester, category: 'Mercado', pesos: 1000, day: 4),
@@ -360,10 +382,6 @@ void main() {
       tester.widget<MonniMovementRow>(find.byType(MonniMovementRow)).onTap,
       isNull,
     );
-    await tester.tap(find.byType(MonniMovementRow), warnIfMissed: false);
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(find.byType(TransactionsScreen), findsOneWidget);
   });
 
   testWidgets('the 1st of the month: "Hoy" is the 1st and yesterday belongs '

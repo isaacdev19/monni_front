@@ -208,6 +208,78 @@
   "@transactionsNewCategoryUnavailable": {
     "description": "Snackbar when the chosen category was archived or deleted before saving."
   },
+  "transactionsFormAmountError": "Escribe un monto mayor a 0",
+  "@transactionsFormAmountError": {
+    "description": "Error under the amount when it is 0 or empty after the user typed it, on the register and edit screens (Figma 53:1945)."
+  },
+  "transactionsEditSubtitle": "Editar movimiento",
+  "@transactionsEditSubtitle": {
+    "description": "Small text above the title of the edit-transaction screen (Figma 53:1660)."
+  },
+  "transactionsEditTitle": "Editar",
+  "@transactionsEditTitle": {
+    "description": "Title of the edit-transaction screen (Figma 53:1660)."
+  },
+  "transactionsEditSave": "Guardar cambios",
+  "@transactionsEditSave": {
+    "description": "Button that saves the changes of an edited transaction."
+  },
+  "transactionsEditDelete": "Eliminar movimiento",
+  "@transactionsEditDelete": {
+    "description": "Text button under the save button that deletes the transaction (after a dialog)."
+  },
+  "transactionsEditDeleteTitle": "¿Eliminar este movimiento?",
+  "@transactionsEditDeleteTitle": {
+    "description": "Title of the dialog that confirms deleting a transaction (Figma 53:1886)."
+  },
+  "transactionsEditDeleteMessage": "Dejará de contar en tu disponible y en el presupuesto. Podrás deshacerlo unos segundos después.",
+  "@transactionsEditDeleteMessage": {
+    "description": "Message of the dialog that confirms deleting a transaction (Figma 53:1886)."
+  },
+  "transactionsEditDeleteConfirm": "Eliminar",
+  "@transactionsEditDeleteConfirm": {
+    "description": "Red button of the delete dialog that deletes the transaction."
+  },
+  "transactionsEditDeleteCancel": "Cancelar",
+  "@transactionsEditDeleteCancel": {
+    "description": "Button of the delete dialog that keeps the transaction."
+  },
+  "transactionsEditDeleted": "Movimiento eliminado",
+  "@transactionsEditDeleted": {
+    "description": "Snackbar shown after deleting a transaction, with an undo action (Figma 53:2030)."
+  },
+  "transactionsEditUndo": "Deshacer",
+  "@transactionsEditUndo": {
+    "description": "Action of the snackbar that brings back the deleted transaction or the undone payment."
+  },
+  "transactionsEditPaymentTitle": "Este pago viene de un gasto fijo",
+  "@transactionsEditPaymentTitle": {
+    "description": "Title of the green notice on the edit screen of a fixed expense payment (Figma 53:1770)."
+  },
+  "transactionsEditPaymentDescription": "Si lo deshaces, el gasto fijo vuelve a Pendientes.",
+  "@transactionsEditPaymentDescription": {
+    "description": "Description of the green notice on the edit screen of a fixed expense payment (Figma 53:1770)."
+  },
+  "transactionsEditUndoPayment": "Deshacer pago",
+  "@transactionsEditUndoPayment": {
+    "description": "Text button that takes back a fixed expense payment; the fixed expense goes back to «Pendientes»."
+  },
+  "transactionsEditPaymentUndone": "Pago deshecho",
+  "@transactionsEditPaymentUndone": {
+    "description": "Snackbar shown after undoing a fixed expense payment from its edit screen, with an undo action."
+  },
+  "transactionsEditNotFound": "Este movimiento ya no existe.",
+  "@transactionsEditNotFound": {
+    "description": "Snackbar when the transaction being opened or saved was deleted meanwhile."
+  },
+  "transactionsEditDeleteError": "No se pudo eliminar. Inténtalo de nuevo.",
+  "@transactionsEditDeleteError": {
+    "description": "Snackbar when deleting a transaction or undoing a payment fails."
+  },
+  "transactionsEditRestoreError": "No se pudo deshacer. Inténtalo de nuevo.",
+  "@transactionsEditRestoreError": {
+    "description": "Snackbar when bringing back a deleted transaction or an undone payment fails."
+  },
   "transactionsMonthOverline": "{month}",
   "@transactionsMonthOverline": {
     "description": "Small line above the Movimientos title: the month shown, e.g. 'noviembre 2026'. The screen capitalizes the first letter.",

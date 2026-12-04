@@ -52,8 +52,9 @@ final List<ShellTab> shellTabs = [
 /// ├── /transactions
 /// ├── /budget
 /// ├── /recurring
-/// └── /transactions/new   pushed over the current tab; the bar stays and
-///                         marks "Movimientos" (Figma "Registrar")
+/// ├── /transactions/new   pushed over the current tab; the bar stays and
+/// │                       marks "Movimientos" (Figma "Registrar")
+/// └── /transactions/:id/edit  the same, for «Editar» (a tapped movement)
 /// /budget/edit            full screen over the shell, no bar (Figma
 ///                         «Editar topes»)
 /// /recurring/new          full screen over the shell, no bar («Nuevo
@@ -78,6 +79,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
                   transactions: ref.watch(transactionRepositoryProvider),
                   categories: ref.watch(categoryRepositoryProvider),
                   header: header,
+                  onOpenRoute: (route) => unawaited(context.push(route)),
                   today: ref.watch(todayProvider),
                 ),
                 upcomingPayments: (header) => UpcomingRecurring(
@@ -97,6 +99,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
               builder: (context, ref, _) => TransactionsScreen(
                 transactions: ref.watch(transactionRepositoryProvider),
                 categories: ref.watch(categoryRepositoryProvider),
+                onOpenRoute: (route) => unawaited(context.push(route)),
                 today: ref.watch(todayProvider),
               ),
             ),
@@ -128,10 +131,27 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: newTransactionRoute,
             builder: (context, state) => Consumer(
-              builder: (context, ref, _) => NewTransactionScreen(
+              builder: (context, ref, _) => TransactionFormScreen(
                 transactions: ref.watch(transactionRepositoryProvider),
                 categories: ref.watch(categoryRepositoryProvider),
-                onSaved: () => _closeNewTransaction(context),
+                onDone: () => _closeNewTransaction(context),
+                today: ref.watch(todayProvider),
+              ),
+            ),
+          ),
+          // Inside the shell, like «Registrar» (Figma 53:1660 keeps the
+          // bottom nav, with Movimientos selected).
+          GoRoute(
+            path: transactionEditPath,
+            builder: (context, state) => Consumer(
+              builder: (context, ref, _) => TransactionFormScreen(
+                // A new id is a new screen: its state is not reused.
+                key: ValueKey(state.pathParameters['id']),
+                transactionId: state.pathParameters['id'],
+                transactions: ref.watch(transactionRepositoryProvider),
+                categories: ref.watch(categoryRepositoryProvider),
+                undoPayment: ref.watch(undoRecurringPaymentProvider).call,
+                onDone: () => _back(context, to: transactionsRoute),
                 today: ref.watch(todayProvider),
               ),
             ),

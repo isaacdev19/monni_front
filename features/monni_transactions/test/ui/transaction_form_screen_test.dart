@@ -75,10 +75,10 @@ Future<_Harness> _pump(
       theme: MonniTheme.light(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: NewTransactionScreen(
+      home: TransactionFormScreen(
         transactions: harness.transactions,
         categories: categories,
-        onSaved: () => harness.saved++,
+        onDone: () => harness.saved++,
         today: () => _today,
       ),
     ),
