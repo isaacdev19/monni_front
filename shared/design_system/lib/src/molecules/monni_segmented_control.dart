@@ -34,6 +34,10 @@ final class MonniSegment {
 }
 
 /// Two or more options, exactly one selected (Figma "Tipo de movimiento").
+///
+/// Without [onChanged] it is read-only: it looks the same (Figma 53:1660,
+/// where the kind of a saved movement cannot change), ignores taps and
+/// screen readers hear it as disabled.
 class MonniSegmentedControl extends StatelessWidget {
   /// Creates the control.
   const MonniSegmentedControl({
@@ -52,8 +56,8 @@ class MonniSegmentedControl extends StatelessWidget {
   /// Index of the selected option.
   final int selectedIndex;
 
-  /// Called with the index of the tapped option.
-  final ValueChanged<int> onChanged;
+  /// Called with the index of the tapped option. Null makes it read-only.
+  final ValueChanged<int>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +81,10 @@ class MonniSegmentedControl extends StatelessWidget {
               child: _Segment(
                 segment: segment,
                 selected: index == selectedIndex,
-                onTap: () => onChanged(index),
+                onTap: switch (onChanged) {
+                  final onChanged? => () => onChanged(index),
+                  null => null,
+                },
               ),
             ),
           ],
@@ -96,7 +103,7 @@ class _Segment extends StatelessWidget {
 
   final MonniSegment segment;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +117,7 @@ class _Segment extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
+      enabled: onTap != null,
       inMutuallyExclusiveGroup: true,
       label: segment.label,
       excludeSemantics: true,

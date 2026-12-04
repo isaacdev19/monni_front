@@ -59,6 +59,7 @@ Future<_Harness> _pump(
   WidgetTester tester, {
   Future<void> Function(_Harness harness)? seed,
   double width = 346,
+  ValueChanged<String>? onOpenRoute,
 }) async {
   final db = openTestDatabase();
   final categories = DriftCategoryRepository(db);
@@ -85,6 +86,7 @@ Future<_Harness> _pump(
               child: LatestMovements(
                 transactions: harness.transactions,
                 categories: categories,
+                onOpenRoute: onOpenRoute,
                 today: () => _today,
                 header: ({required hasMovements}) {
                   harness.hasMovements = hasMovements;
@@ -232,5 +234,25 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(_rows(tester), hasLength(1));
+  });
+
+  testWidgets('tapping a movement opens its edit route', (tester) async {
+    final opened = <String>[];
+    late Transaction coffee;
+    await _pump(
+      tester,
+      seed: (h) async => coffee = await h.add(
+        tester,
+        category: 'Comida',
+        pesos: 18200,
+        date: _today,
+      ),
+      onOpenRoute: opened.add,
+    );
+
+    await tester.tap(find.byType(MonniMovementRow));
+    await tester.pumpAndSettle();
+
+    expect(opened, ['/transactions/${coffee.id}/edit']);
   });
 }

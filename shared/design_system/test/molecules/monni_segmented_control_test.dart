@@ -22,6 +22,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required int selected,
   ValueChanged<int>? onChanged,
+  bool readOnly = false,
 }) => pumpThemed(
   tester,
   SizedBox(
@@ -29,7 +30,7 @@ Future<void> _pump(
     child: MonniSegmentedControl(
       segments: _segments,
       selectedIndex: selected,
-      onChanged: onChanged ?? (_) {},
+      onChanged: readOnly ? null : onChanged ?? (_) {},
     ),
   ),
 );
@@ -101,5 +102,39 @@ void main() {
         greaterThanOrEqualTo(11),
       );
     }
+  });
+
+  testWidgets('read-only: looks the same, ignores taps, reads as disabled', (
+    tester,
+  ) async {
+    await _pump(tester, selected: 0, readOnly: true);
+
+    await tester.tap(find.text('Ingreso'));
+    await tester.pump();
+
+    expect(_labelColor(tester, 'Gasto'), MonniColors.light.status.dangerText);
+    expect(_labelColor(tester, 'Ingreso'), MonniColors.light.text.secondary);
+    expect(
+      tester.getSemantics(find.text('Gasto')),
+      isSemantics(
+        label: 'Gasto',
+        isSelected: true,
+        hasEnabledState: true,
+        isEnabled: false,
+      ),
+    );
+    expect(
+      tester.getSemantics(find.text('Ingreso')),
+      isSemantics(label: 'Ingreso', hasEnabledState: true, isEnabled: false),
+    );
+  });
+
+  testWidgets('interactive segments read as enabled', (tester) async {
+    await _pump(tester, selected: 0);
+
+    expect(
+      tester.getSemantics(find.text('Ingreso')),
+      isSemantics(label: 'Ingreso', hasEnabledState: true, isEnabled: true),
+    );
   });
 }

@@ -111,3 +111,33 @@ final class TransactionRecurringAlreadyPaid extends TransactionFailure {
   String toString() =>
       'TransactionRecurringAlreadyPaid($recurringItemId, $month)';
 }
+
+/// An update tried to turn an expense into an income or the other way
+/// around: the kind of a saved transaction never changes.
+final class TransactionKindChanged extends TransactionFailure {
+  /// Creates the failure for the transaction [id].
+  const TransactionKindChanged(this.id);
+
+  /// The transaction whose kind was kept.
+  final String id;
+
+  @override
+  String toString() => 'TransactionKindChanged($id)';
+}
+
+/// An update tried to move the payment of a recurring item to another
+/// month. A payment only changes its day within its month: paying another
+/// month is undoing it and paying there.
+final class TransactionPaymentMonthChanged extends TransactionFailure {
+  /// Creates the failure for the payment [id] of [month].
+  const TransactionPaymentMonthChanged(this.id, this.month);
+
+  /// The payment.
+  final String id;
+
+  /// The month it pays, which it keeps.
+  final YearMonth month;
+
+  @override
+  String toString() => 'TransactionPaymentMonthChanged($id, $month)';
+}

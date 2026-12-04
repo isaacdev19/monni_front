@@ -106,16 +106,27 @@ final class DriftTransactionRepository implements TransactionRepository {
     final note = TransactionRules.cleanNote(input.note);
     return _db.transaction(() async {
       final current = await _liveRow(id);
+      if (input.kind != current.kind) throw TransactionKindChanged(id);
+      final paidMonth = current.recurringItemId == null
+          ? null
+          : LocalDate.parse(current.date).yearMonth;
+      if (paidMonth != null && input.date.yearMonth != paidMonth) {
+        throw TransactionPaymentMonthChanged(id, paidMonth);
+      }
       // An old transaction keeps its archived category; switching to an
-      // archived one is not allowed.
+      // archived one is not allowed. The same for a deleted recurring item:
+      // its payments can still be edited.
       await _checkCategory(
         input.kind,
         input.categoryId,
         allowArchived: input.categoryId == current.categoryId,
       );
-      await _checkRecurringItem(input.recurringItemId);
+      if (input.recurringItemId != current.recurringItemId) {
+        await _checkRecurringItem(input.recurringItemId);
+      }
       await _guardPayment(
-        input,
+        input.recurringItemId,
+        input.date.yearMonth,
         () => _write(
           id,
           TransactionsCompanion(
@@ -208,10 +219,14 @@ final class DriftTransactionRepository implements TransactionRepository {
     if (category == null || category.isDeleted) {
       throw TransactionCategoryNotFound(row.categoryId);
     }
-    await (_db.update(_transactions)..where((t) => t.id.equals(id))).write(
-      TransactionsCompanion(
-        deletedAt: const Value(null),
-        updatedAt: Value(_now().toUtc()),
+    await _guardPayment(
+      row.recurringItemId,
+      LocalDate.parse(row.date).yearMonth,
+      () => (_db.update(_transactions)..where((t) => t.id.equals(id))).write(
+        TransactionsCompanion(
+          deletedAt: const Value(null),
+          updatedAt: Value(_now().toUtc()),
+        ),
       ),
     );
   });
@@ -219,7 +234,8 @@ final class DriftTransactionRepository implements TransactionRepository {
   Future<TransactionRow> _insert(TransactionInput input, String? note) {
     final now = _now().toUtc();
     return _guardPayment(
-      input,
+      input.recurringItemId,
+      input.date.yearMonth,
       () => _db
           .into(_transactions)
           .insertReturning(
@@ -238,18 +254,19 @@ final class DriftTransactionRepository implements TransactionRepository {
     );
   }
 
-  /// Runs [write], turning a clash with the one-payment-per-month index
-  /// into [TransactionRecurringAlreadyPaid].
+  /// Runs [write] of a transaction dated in [month] that pays the
+  /// recurring item [itemId], if any, turning a clash with the
+  /// one-payment-per-month index into [TransactionRecurringAlreadyPaid].
   static Future<T> _guardPayment<T>(
-    TransactionInput input,
+    String? itemId,
+    YearMonth month,
     Future<T> Function() write,
   ) async {
     try {
       return await write();
     } on Exception catch (error) {
-      final itemId = input.recurringItemId;
       if (itemId != null && error.toString().contains(_recurringMonthIndex)) {
-        throw TransactionRecurringAlreadyPaid(itemId, input.date.yearMonth);
+        throw TransactionRecurringAlreadyPaid(itemId, month);
       }
       rethrow;
     }

@@ -9,6 +9,9 @@ import 'package:flutter/services.dart';
 /// The caller owns the text: it passes the [controller] and the
 /// [inputFormatters] that keep the number formatted. Long numbers shrink to
 /// fit.
+///
+/// With [errorText] the line turns red and the message shows under it
+/// (Figma 53:1945); screen readers hear it as soon as it shows.
 class MonniAmountInput extends StatelessWidget {
   /// Creates the field.
   const MonniAmountInput({
@@ -18,6 +21,7 @@ class MonniAmountInput extends StatelessWidget {
     this.placeholder = '0',
     this.inputFormatters = const [],
     this.focusNode,
+    this.errorText,
     super.key,
   });
 
@@ -42,9 +46,14 @@ class MonniAmountInput extends StatelessWidget {
   /// Optional focus node.
   final FocusNode? focusNode;
 
+  /// Why the amount is wrong, e.g. «Escribe un monto mayor a 0». Null hides
+  /// it.
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
     final colors = MonniColors.of(context);
+    final error = errorText;
     return Padding(
       padding: const EdgeInsets.fromLTRB(7, 30, 7, 24),
       child: Column(
@@ -110,10 +119,23 @@ class MonniAmountInput extends StatelessWidget {
             width: 116,
             height: 2,
             decoration: BoxDecoration(
-              color: colors.bg.controlOff,
+              color: error == null
+                  ? colors.bg.controlOff
+                  : colors.status.expense,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
+          if (error != null)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                error,
+                textAlign: TextAlign.center,
+                style: MonniTypography.bodyMd.copyWith(
+                  color: colors.status.dangerText,
+                ),
+              ),
+            ),
         ],
       ),
     );

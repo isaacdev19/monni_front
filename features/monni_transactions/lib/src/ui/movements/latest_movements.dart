@@ -24,9 +24,14 @@ class LatestMovements extends StatefulWidget {
     required this.categories,
     required this.header,
     this.limit = 4,
+    this.onOpenRoute,
     this.today,
     super.key,
   });
+
+  /// Opens a route, e.g. the edit screen of a tapped movement. `app`
+  /// navigates; without it the rows do not react to taps.
+  final ValueChanged<String>? onOpenRoute;
 
   /// Reads the latest transactions.
   final TransactionRepository transactions;
@@ -138,6 +143,7 @@ class _LatestMovementsState extends State<LatestMovements> {
       _categories?.of(transaction),
       l10n,
       spacing: MonniMovementRowSpacing.list,
+      onOpenRoute: widget.onOpenRoute,
       day: dayLabel(transaction.date, today, l10n),
     );
   }

@@ -52,8 +52,11 @@ abstract interface class TransactionRepository {
 
   /// Replaces the fields of the transaction [id] with [input].
   ///
-  /// Same failures as [create], plus [TransactionNotFound]. An archived
-  /// category is kept if it does not change.
+  /// Same failures as [create], plus [TransactionNotFound],
+  /// [TransactionKindChanged] (the kind never changes) and
+  /// [TransactionPaymentMonthChanged] (a recurring payment only moves
+  /// within its month). An archived category or a deleted recurring item
+  /// is kept if it does not change.
   Future<Transaction> update(String id, TransactionInput input);
 
   /// The live payment of the recurring item [recurringItemId] in [month]
@@ -87,7 +90,8 @@ abstract interface class TransactionRepository {
   Future<void> delete(String id);
 
   /// Brings back the deleted transaction [id] (undo). Throws
-  /// [TransactionNotFound], or [TransactionCategoryNotFound] if its
-  /// category was deleted meanwhile.
+  /// [TransactionNotFound], [TransactionCategoryNotFound] if its category
+  /// was deleted meanwhile, or [TransactionRecurringAlreadyPaid] if it is
+  /// a recurring payment and its month was paid again meanwhile.
   Future<void> restore(String id);
 }
