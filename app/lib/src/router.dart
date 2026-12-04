@@ -80,6 +80,13 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
                   header: header,
                   today: ref.watch(todayProvider),
                 ),
+                upcomingPayments: (header) => UpcomingRecurring(
+                  watchMonth: ref.watch(watchRecurringMonthProvider),
+                  categories: ref.watch(categoryRepositoryProvider),
+                  markPaid: ref.watch(markRecurringPaidProvider),
+                  header: header,
+                  today: ref.watch(todayProvider),
+                ),
                 today: ref.watch(todayProvider),
               ),
             ),

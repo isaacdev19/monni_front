@@ -1036,5 +1036,86 @@
   "recurringCardEditHint": "Editar",
   "@recurringCardEditHint": {
     "description": "What screen readers say a tap on a fixed expense card does."
+  },
+  "homeUpcomingTitle": "Próximos pagos fijos",
+  "@homeUpcomingTitle": {
+    "description": "Inicio: heading of the next fixed expenses still to pay this month."
+  },
+  "recurringBillDate": "{date}",
+  "@recurringBillDate": {
+    "description": "Inicio: due day on a small fixed expense card, e.g. '05 nov'. The screen capitalizes the month: '05 Nov'.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "dd MMM",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "recurringBillOverdue": "Venció {date}",
+  "@recurringBillOverdue": {
+    "description": "Inicio: date of an overdue fixed expense card, e.g. 'Venció 05 Nov'. Shown in red, but the words say it too.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "05 Nov"
+      }
+    }
+  },
+  "recurringBillAllPaidDescription": "No tienes pagos fijos pendientes este mes.",
+  "@recurringBillAllPaidDescription": {
+    "description": "Inicio: under 'Todo al día' when every fixed expense of the month is paid."
+  },
+  "recurringBillLoadError": "No se pudieron cargar tus pagos fijos.",
+  "@recurringBillLoadError": {
+    "description": "Inicio: the next fixed expenses could not be read."
+  },
+  "recurringBillSemanticPending": "{name}, vence el {date}, {amount}",
+  "@recurringBillSemanticPending": {
+    "description": "Inicio: what screen readers hear for a fixed expense card due later, e.g. 'Energía, vence el 12 de noviembre, $ 142.300'.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMd"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringBillSemanticToday": "{name}, vence hoy, {amount}",
+  "@recurringBillSemanticToday": {
+    "description": "Inicio: what screen readers hear for a fixed expense card due today.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringBillSemanticOverdue": "{name}, vencido el {date}, {amount}",
+  "@recurringBillSemanticOverdue": {
+    "description": "Inicio: what screen readers hear for an overdue fixed expense card, e.g. 'Arriendo, vencido el 5 de noviembre, $ 1.250.000'.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMd"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringBillPayHint": "Confirmar pago",
+  "@recurringBillPayHint": {
+    "description": "Inicio: what screen readers say a tap on a fixed expense card does: it opens 'Confirmar pago'."
   }
 }

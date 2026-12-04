@@ -4,23 +4,30 @@ import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
+import 'package:monni_recurring/monni_recurring.dart';
 import 'package:monni_transactions/monni_transactions.dart';
 
 /// Builds the heading of the latest movements; `hasMovements` says whether
 /// there is anything below it.
 typedef LatestMovementsHeader = Widget Function({required bool hasMovements});
 
+/// Builds the «Próximos pagos fijos» section under the given heading. The
+/// section draws nothing, heading included, when no fixed expense applies
+/// this month.
+typedef UpcomingPaymentsSection = Widget Function(Widget Function() header);
+
 /// «Inicio»: the current month's available with its change against the
-/// previous month, the income and expense tiles and the latest movements
-/// (Figma frame 10:86 and the card states in 39:682).
+/// previous month, the income and expense tiles, the next fixed payments
+/// and the latest movements (Figma frame 10:86, the card states in 39:682
+/// and the fixed payments in 52:1436).
 ///
-/// «Próximos pagos fijos» arrives in Sprint 5. There is no bell: the MVP
-/// has no notifications.
+/// There is no bell: the MVP has no notifications.
 class HomeScreen extends StatefulWidget {
   /// Creates the screen.
   const HomeScreen({
     required this.overview,
     required this.latestMovements,
+    required this.upcomingPayments,
     required this.onOpenRoute,
     this.today,
     super.key,
@@ -32,6 +39,11 @@ class HomeScreen extends StatefulWidget {
   /// Builds the latest movements under the given heading. `app` builds it
   /// with `LatestMovements`, which knows the categories; Inicio does not.
   final Widget Function(LatestMovementsHeader header) latestMovements;
+
+  /// Builds the next fixed payments under the given heading. `app` builds
+  /// it with `UpcomingRecurring`, which knows the fixed expenses, their
+  /// categories and «Confirmar pago»; Inicio does not.
+  final UpcomingPaymentsSection upcomingPayments;
 
   /// Opens a route by its path, e.g. `/transactions`.
   final void Function(String route) onOpenRoute;
@@ -128,6 +140,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               const SizedBox(height: 13),
               _tiles(overview.current, l10n),
             ],
+            // The 28 px above the heading come with it: without fixed
+            // expenses the section leaves no gap.
+            widget.upcomingPayments(
+              () => Padding(
+                padding: const EdgeInsets.only(top: 28),
+                child: MonniSectionTitle(
+                  title: l10n.homeUpcomingTitle,
+                  actionLabel: l10n.homeSeeAll,
+                  onAction: () => widget.onOpenRoute(recurringRoute),
+                ),
+              ),
+            ),
             const SizedBox(height: 28),
             widget.latestMovements(
               ({required hasMovements}) => MonniSectionTitle(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:monni_home/monni_home.dart';
+import 'package:monni_recurring/monni_recurring.dart';
 import 'package:monni_transactions/monni_transactions.dart';
 
 const _money = MoneyFormat();
@@ -52,6 +53,7 @@ Future<_Harness> _pump(
   MonthSummary? previous,
   LocalDate? today,
   bool hasMovements = true,
+  bool hasUpcoming = false,
   Object? error,
   Size size = const Size(390, 1400),
 }) async {
@@ -76,6 +78,18 @@ Future<_Harness> _pump(
         overview: WatchMonthOverview(harness.transactions),
         today: () => day,
         onOpenRoute: harness.openedRoutes.add,
+        upcomingPayments: (header) => hasUpcoming
+            ? Column(
+                children: [
+                  header(),
+                  const SizedBox(
+                    key: Key('upcoming'),
+                    height: 120,
+                    child: Text('upcoming payments'),
+                  ),
+                ],
+              )
+            : const SizedBox.shrink(),
         latestMovements: (header) => Column(
           children: [
             header(hasMovements: hasMovements),
@@ -220,8 +234,8 @@ void main() {
     expect(find.text('Ver todos'), findsNothing);
   });
 
-  testWidgets('logo, no bell, no fixed payments; the latest movements follow '
-      'the tiles', (tester) async {
+  testWidgets('logo, no bell; without fixed payments the latest movements '
+      'follow the tiles, with no gap left', (tester) async {
     await _pump(tester, current: _closing(1000));
 
     expect(
@@ -233,6 +247,41 @@ void main() {
     final tiles = tester.getRect(find.byType(MonniStatTile).first);
     final title = tester.getRect(find.byType(MonniSectionTitle));
     expect(title.top - tiles.bottom, closeTo(28, 0.5));
+  });
+
+  testWidgets('«Próximos pagos fijos» sits between the tiles and the latest '
+      'movements, 28 px from each', (tester) async {
+    await _pump(tester, current: _closing(1000), hasUpcoming: true);
+
+    final tiles = tester.getRect(find.byType(MonniStatTile).first);
+    final titles = find.byType(MonniSectionTitle);
+    expect(
+      tester.widget<MonniSectionTitle>(titles.first).title,
+      'Próximos pagos fijos',
+    );
+    expect(tester.getRect(titles.first).top - tiles.bottom, closeTo(28, 0.5));
+    final upcoming = tester.getRect(find.byKey(const Key('upcoming')));
+    expect(
+      tester.widget<MonniSectionTitle>(titles.last).title,
+      'Últimos movimientos',
+    );
+    expect(tester.getRect(titles.last).top - upcoming.bottom, closeTo(28, 0.5));
+    expect(find.text('latest movements'), findsOneWidget);
+  });
+
+  testWidgets('"Ver todos" of the fixed payments opens /recurring', (
+    tester,
+  ) async {
+    final harness = await _pump(
+      tester,
+      current: _closing(1000),
+      hasUpcoming: true,
+    );
+
+    await tester.tap(find.text('Ver todos').first);
+
+    expect(harness.openedRoutes, [recurringRoute]);
+    expect(recurringRoute, '/recurring');
   });
 
   testWidgets('the month comes from the clock: Jan 1, 2027 compares with '
