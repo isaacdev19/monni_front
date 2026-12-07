@@ -271,6 +271,8 @@ class ComponentsPage extends StatelessWidget {
               MonniBrandMark(name: 'monni'),
               SizedBox(width: 24),
               MonniBrandMark(name: 'monni', showName: false),
+              SizedBox(width: 24),
+              MonniBrandMark.round(name: 'monni'),
             ],
           ),
         ),
@@ -854,6 +856,42 @@ class ComponentsPage extends StatelessWidget {
             title: 'Todo al día',
             description: 'No tienes pagos fijos pendientes este mes.',
             variant: MonniNoticeVariant.card,
+          ),
+        ),
+        const _Padded(SectionTitle('MonniPageDots')),
+        for (var i = 0; i < 3; i++)
+          _Padded(
+            MonniPageDots(
+              count: 3,
+              current: i,
+              semanticLabel: 'Paso ${i + 1} de 3',
+            ),
+          ),
+        const _Padded(SectionTitle('MonniStepCard')),
+        for (final (i, tone) in MonniCategoryTone.values.indexed)
+          _Padded(
+            MonniStepCard(
+              number: i + 1,
+              tone: tone,
+              title: 'Registra cada compra',
+              description: 'Anótala el día que la haces, con su categoría.',
+            ),
+          ),
+        const _Padded(SectionTitle('MonniExampleRow')),
+        const _Padded(
+          MonniExampleRow(
+            variant: MonniExampleVariant.yes,
+            title: r'Compra de $ 200.000 con tarjeta',
+            description: 'Regístrala hoy, en su categoría.',
+            semanticLabel: 'Sí se registra',
+          ),
+        ),
+        const _Padded(
+          MonniExampleRow(
+            variant: MonniExampleVariant.no,
+            title: 'Pago de la factura de la tarjeta',
+            description: 'No lo registres: contarías la compra dos veces.',
+            semanticLabel: 'No se registra',
           ),
         ),
         const _Padded(SectionTitle('MonniLimitField · MonniLimitRow')),

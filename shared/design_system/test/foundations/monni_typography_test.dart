@@ -19,7 +19,8 @@ typedef _Spec = (
   double spacing,
 );
 
-/// Section 2 of docs/design-tokens.md, in the same order.
+/// Section 2 of docs/design-tokens.md, in the same order, plus `body/xl` and
+/// `label/lg` from the first-use frames.
 final Map<String, _Spec> _specs = {
   'display/balance': (
     MonniTypography.displayBalance,
@@ -136,6 +137,7 @@ final Map<String, _Spec> _specs = {
     -0.2,
   ),
   'amount/tiny': (MonniTypography.amountTiny, _sg, FontWeight.w700, 12, 1.5, 0),
+  'body/xl': (MonniTypography.bodyXl, _inter, FontWeight.w400, 15, 1.5, 0),
   'body/lg': (MonniTypography.bodyLg, _inter, FontWeight.w400, 13, 1.5, 0),
   'body/md': (MonniTypography.bodyMd, _inter, FontWeight.w400, 11, 1.5, 0),
   'body/sm': (MonniTypography.bodySm, _inter, FontWeight.w400, 12, 1.5, 0),
@@ -156,6 +158,7 @@ final Map<String, _Spec> _specs = {
     1.5,
     0,
   ),
+  'label/lg': (MonniTypography.labelLg, _inter, FontWeight.w600, 15, 1.5, 0),
   'label/md': (MonniTypography.labelMd, _inter, FontWeight.w600, 12, 1.5, 0),
   'label/sm': (MonniTypography.labelSm, _inter, FontWeight.w600, 11, 1.5, 0),
   'label/xs': (MonniTypography.labelXs, _inter, FontWeight.w600, 12, 1.5, 0),
@@ -209,8 +212,8 @@ Future<TextStyle> _render(WidgetTester tester, TextStyle style) async {
 
 void main() {
   group('values match the document', () {
-    test('there are 38 Figma styles', () {
-      expect(_specs, hasLength(38));
+    test('there are 40 styles', () {
+      expect(_specs, hasLength(40));
     });
 
     for (final MapEntry(

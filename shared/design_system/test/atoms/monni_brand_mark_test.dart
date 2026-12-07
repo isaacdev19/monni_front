@@ -40,4 +40,26 @@ void main() {
     expect(find.text('m'), findsOneWidget);
     expect(find.text('monni'), findsNothing);
   });
+
+  testWidgets('round is an 88 circle with a 44 initial that ignores the font '
+      'size', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpThemed(tester, const MonniBrandMark.round(name: 'monni'));
+
+    expect(find.text('monni'), findsNothing);
+    expect(tester.getSize(find.byType(Container)), const Size.square(88));
+    final circle = tester.widget<Container>(find.byType(Container));
+    expect(
+      (circle.decoration! as BoxDecoration).borderRadius,
+      BorderRadius.circular(44),
+    );
+    final initial = tester.widget<Text>(find.text('m'));
+    expect(initial.style!.fontSize, 44);
+    expect(initial.textScaler, TextScaler.noScaling);
+    expect(
+      tester.getSemantics(find.byType(MonniBrandMark)),
+      isSemantics(label: 'monni'),
+    );
+  });
 }
