@@ -3,6 +3,7 @@ import 'package:app/src/bootstrap.dart';
 import 'package:app/src/categories/categories_providers.dart';
 import 'package:app/src/clock/clock_providers.dart';
 import 'package:app/src/database/database_provider.dart';
+import 'package:app/src/first_use/first_use_providers.dart';
 import 'package:app/src/transactions/transactions_providers.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -14,6 +15,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:monni_home/monni_home.dart';
 import 'package:monni_transactions/monni_transactions.dart';
+
+import '../support/fake_first_use_repository.dart';
 
 /// End to end: Registrar → Movimientos → Inicio on the real app, router and
 /// an in-memory database, with the clock fixed on Wednesday, November 4,
@@ -163,6 +166,7 @@ Future<_App> _start(
   final container = (await tester.runAsync(
     () => bootstrap(
       overrides: [
+        firstUseRepositoryProvider.overrideWithValue(FakeFirstUseRepository()),
         databaseExecutorProvider.overrideWithValue(
           DatabaseConnection(
             NativeDatabase.memory(),
