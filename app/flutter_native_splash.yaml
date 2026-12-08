@@ -1,0 +1,11 @@
+# Native splash. See "App icon and splash" in README.md to regenerate it.
+flutter_native_splash:
+  web: false
+  android_min_sdk: 24
+  # 288 dp at 4x, with the "m" centered. Same look in light and dark mode.
+  color: "#2e6b4d"
+  image: branding/splash_logo.png
+  # Android 12+ draws its own splash and clips the image to a 192 dp circle.
+  android_12:
+    color: "#2e6b4d"
+    image: branding/splash_logo.png

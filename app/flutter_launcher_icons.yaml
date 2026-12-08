@@ -1,0 +1,15 @@
+# App icon. See "App icon and splash" in README.md to regenerate it.
+flutter_launcher_icons:
+  image_path: branding/icon.png
+  ios: true
+  # The App Store rejects icons with an alpha channel.
+  remove_alpha_ios: true
+  android: true
+  min_sdk_android: 24
+  adaptive_icon_background: "#2e6b4d"
+  adaptive_icon_foreground: branding/icon_foreground.png
+  # Android tints it and only uses its alpha, so it is the same image.
+  adaptive_icon_monochrome: branding/icon_foreground.png
+  # The image is the whole 108 dp layer, with its margin. The default (16)
+  # would shrink the "m".
+  adaptive_icon_foreground_inset: 0
