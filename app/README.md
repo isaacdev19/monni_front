@@ -50,3 +50,28 @@ Without the file the SDK stays off, so tests and plain `flutter run` send
 nothing. Debug builds report to the `debug` environment with every trace;
 release builds report to `production` with 10 % of traces. No personal data
 (IP addresses and the like) is sent.
+
+### Release builds
+
+Release builds are obfuscated, so Sentry needs their debug symbols to show
+readable stack traces. `tool/build_release.sh` builds the app and uploads
+them in one go, with the release named `monni@<version>` (from `pubspec.yaml`).
+
+It needs a Sentry auth token. Create one in Sentry (Settings > Auth Tokens >
+Organization Token) and keep it out of the repo, in your shell or keychain:
+
+```bash
+export SENTRY_AUTH_TOKEN=<token>
+```
+
+Then, from the repo root:
+
+```bash
+app/tool/build_release.sh android
+```
+
+Use `ios` for iOS. Without an Apple Distribution certificate the script
+builds without code signing, which is still enough to upload the symbols.
+The upload tool downloads its own `sentry-cli` into `.dart_tool` on the first
+run. Android JVM frames (R8) are not symbolicated yet: that needs the Sentry
+Android Gradle plugin.
