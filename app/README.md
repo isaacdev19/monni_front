@@ -16,6 +16,15 @@ For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
 
+## App id
+
+The Android `applicationId` and the iOS bundle id are `com.kubotech.monni`
+(`com.kubotech.monni.RunnerTests` for the iOS test target). The Kotlin package
+of `MainActivity` matches the Android `namespace`, so both move together.
+
+Never change the id after the first release: Google Play and the App Store tie
+the published app to it, and a new id is a new app.
+
 ## App icon and splash
 
 The sources are in `branding/`, exported from the Figma section 56:2073. They
