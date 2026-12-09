@@ -30,5 +30,33 @@ void main() {
       expect(options.release, isNull);
       expect(options.dist, isNull);
     });
+
+    test('keeps the SDK off when no DSN is passed', () {
+      // A null DSN makes Sentry.init throw before the app runs, so a build
+      // without SENTRY_DSN would never leave the splash screen. '' turns the
+      // SDK off instead.
+      final options = SentryFlutterOptions();
+      configureSentry(options, release: true);
+      expect(options.dsn, isEmpty);
+    });
+
+    testWidgets('lets the app start without a DSN', (tester) async {
+      var started = false;
+      await tester.runAsync(
+        () => SentryFlutter.init(
+          (options) => configureSentry(options, release: false),
+          appRunner: () => started = true,
+        ),
+      );
+      expect(started, isTrue);
+      await tester.runAsync(Sentry.close);
+    });
+
+    test('uses the DSN passed with --dart-define', () {
+      const dsn = 'https://key@o1.ingest.us.sentry.io/1';
+      final options = SentryFlutterOptions();
+      configureSentry(options, release: true, dsn: dsn);
+      expect(options.dsn, dsn);
+    });
   });
 }
