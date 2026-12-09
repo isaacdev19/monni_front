@@ -34,3 +34,19 @@ app/tool/generate_branding.sh
 ```
 
 iOS caches the splash: delete the app from the device to see a new one.
+
+## Error monitoring (Sentry)
+
+The app reports crashes, errors, logs and traces to the Sentry project
+`monni-64/monni-app`. The DSN is not in the repo: copy `sentry.example.json`
+to `sentry.json` (ignored by git), paste the DSN from Sentry (Project
+Settings > Client Keys) and pass it to Flutter:
+
+```bash
+flutter run --dart-define-from-file=sentry.json
+```
+
+Without the file the SDK stays off, so tests and plain `flutter run` send
+nothing. Debug builds report to the `debug` environment with every trace;
+release builds report to `production` with 10 % of traces. No personal data
+(IP addresses and the like) is sent.
