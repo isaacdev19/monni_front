@@ -18,6 +18,7 @@ import 'package:monni_home/monni_home.dart';
 import 'package:monni_recurring/monni_recurring.dart';
 import 'package:monni_settings/monni_settings.dart';
 import 'package:monni_transactions/monni_transactions.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// A bottom nav tab: its route, its icon and its label from the ARB.
 typedef ShellTab = ({
@@ -68,6 +69,8 @@ final List<ShellTab> shellTabs = [
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: homeRoute,
+    // Screen changes become breadcrumbs and traces in Sentry.
+    observers: [SentryNavigatorObserver()],
     // `read`, not `watch`: a new value must not build a new router.
     redirect: (context, state) {
       final seen = ref.read(firstUseSeenProvider);
