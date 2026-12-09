@@ -29,12 +29,14 @@ const List<_Entry> _entries = [
   ('amount/xs', MonniTypography.amountXs, null),
   ('amount/bill', MonniTypography.amountBill, null),
   ('amount/tiny', MonniTypography.amountTiny, 'amount/row'),
+  ('body/xl', MonniTypography.bodyXl, null),
   ('body/lg', MonniTypography.bodyLg, null),
   ('body/md', MonniTypography.bodyMd, null),
   ('body/sm', MonniTypography.bodySm, null),
   ('caption/md', MonniTypography.captionMd, 'body/sm'),
   ('nav/label', MonniTypography.navLabel, 'body/md'),
   ('caption/sm', MonniTypography.captionSm, 'body/md'),
+  ('label/lg', MonniTypography.labelLg, null),
   ('label/md', MonniTypography.labelMd, null),
   ('label/sm', MonniTypography.labelSm, null),
   ('label/xs', MonniTypography.labelXs, 'label/md'),
@@ -45,7 +47,7 @@ const List<_Entry> _entries = [
   ('nav/active', MonniTypography.navActive, null),
 ];
 
-/// The 38 Figma text styles with a sample and their values.
+/// The 40 Figma text styles with a sample and their values.
 class TextStylesPage extends StatelessWidget {
   /// Creates the page.
   const TextStylesPage({super.key});

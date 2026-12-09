@@ -2,6 +2,7 @@ import 'package:app/main.dart';
 import 'package:app/src/bootstrap.dart';
 import 'package:app/src/categories/categories_providers.dart';
 import 'package:app/src/database/database_provider.dart';
+import 'package:app/src/first_use/first_use_providers.dart';
 import 'package:app/src/recurring/recurring_providers.dart';
 import 'package:app/src/transactions/transactions_providers.dart';
 import 'package:core/core.dart';
@@ -17,6 +18,8 @@ import 'package:monni_budget/monni_budget.dart';
 import 'package:monni_home/monni_home.dart';
 import 'package:monni_recurring/monni_recurring.dart';
 import 'package:monni_transactions/monni_transactions.dart';
+
+import 'support/fake_first_use_repository.dart';
 
 /// The real Spanish strings, read from the ARB through the generated class.
 final _l10n = lookupAppLocalizations(const Locale('es'));
@@ -49,6 +52,7 @@ Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
   final container = (await tester.runAsync(
     () => bootstrap(
       overrides: [
+        firstUseRepositoryProvider.overrideWithValue(FakeFirstUseRepository()),
         databaseExecutorProvider.overrideWithValue(
           // Closing streams right away leaves no Drift timer behind when a
           // test ends with a screen still open.

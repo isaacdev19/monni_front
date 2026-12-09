@@ -1,7 +1,8 @@
 import 'package:design_system/src/foundations/monni_fonts.dart';
 import 'package:flutter/painting.dart';
 
-/// The 38 text styles of the Figma file.
+/// The 40 text styles of the Figma file: the 38 named ones plus `body/xl` and
+/// `label/lg`, which the first-use frames (55:1983) use without a name.
 ///
 /// - `height` is the Figma line height (150 % = 1.5).
 /// - `letterSpacing` is in logical pixels, as in Figma.
@@ -287,6 +288,17 @@ abstract final class MonniTypography {
 
   // body, caption and nav (Inter Regular)
 
+  /// Inter Regular 15.
+  static const TextStyle bodyXl = TextStyle(
+    fontFamily: MonniFonts.inter,
+    package: MonniFonts.package,
+    fontWeight: FontWeight.w400,
+    fontSize: 15,
+    height: 1.5,
+    letterSpacing: 0,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
   /// Inter Regular 13.
   static const TextStyle bodyLg = TextStyle(
     fontFamily: MonniFonts.inter,
@@ -330,6 +342,17 @@ abstract final class MonniTypography {
   static const TextStyle captionMd = bodySm;
 
   // label (Inter Semi Bold)
+
+  /// Inter Semi Bold 15.
+  static const TextStyle labelLg = TextStyle(
+    fontFamily: MonniFonts.inter,
+    package: MonniFonts.package,
+    fontWeight: FontWeight.w600,
+    fontSize: 15,
+    height: 1.5,
+    letterSpacing: 0,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// Inter Semi Bold 12.
   static const TextStyle labelMd = TextStyle(

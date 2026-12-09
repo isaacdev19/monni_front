@@ -7,13 +7,27 @@ import 'package:flutter/widgets.dart';
 class MonniBrandMark extends StatelessWidget {
   /// Creates the logo for [name]. The caller passes the app name.
   const MonniBrandMark({required this.name, this.showName = true, super.key})
-    : assert(name != '', 'The brand name cannot be empty.');
+    : round = false,
+      assert(name != '', 'The brand name cannot be empty.');
+
+  /// Creates the large round mark of the welcome step, without the name
+  /// (Figma 55:1984). It is a picture, so it ignores the user's font size.
+  const MonniBrandMark.round({required this.name, super.key})
+    : round = true,
+      showName = false,
+      assert(name != '', 'The brand name cannot be empty.');
 
   /// Size of the green square.
   static const double markSize = 30;
 
+  /// Diameter of the round mark.
+  static const double roundSize = 88;
+
   /// App name, e.g. "monni". The mark shows its first letter.
   final String name;
+
+  /// Whether it is the large round mark.
+  final bool round;
 
   /// Whether the name shows next to the mark.
   final bool showName;
@@ -22,16 +36,20 @@ class MonniBrandMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = MonniColors.of(context);
     final mark = Container(
-      width: markSize,
-      height: markSize,
+      width: round ? roundSize : markSize,
+      height: round ? roundSize : markSize,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: colors.brand.green,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(round ? roundSize / 2 : 10),
       ),
       child: Text(
         name.characters.first,
-        style: MonniTypography.brandMark.copyWith(color: colors.text.inverse),
+        textScaler: round ? TextScaler.noScaling : null,
+        style: MonniTypography.brandMark.copyWith(
+          color: colors.text.inverse,
+          fontSize: round ? 44 : null,
+        ),
       ),
     );
     return Semantics(

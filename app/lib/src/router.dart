@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app/src/budget/budget_providers.dart';
 import 'package:app/src/categories/categories_providers.dart';
 import 'package:app/src/clock/clock_providers.dart';
+import 'package:app/src/first_use/first_use_providers.dart';
 import 'package:app/src/home/home_providers.dart';
 import 'package:app/src/monni_shell.dart';
 import 'package:app/src/recurring/recurring_providers.dart';
@@ -15,6 +16,7 @@ import 'package:l10n/l10n.dart';
 import 'package:monni_budget/monni_budget.dart';
 import 'package:monni_home/monni_home.dart';
 import 'package:monni_recurring/monni_recurring.dart';
+import 'package:monni_settings/monni_settings.dart';
 import 'package:monni_transactions/monni_transactions.dart';
 
 /// A bottom nav tab: its route, its icon and its label from the ARB.
@@ -60,10 +62,20 @@ final List<ShellTab> shellTabs = [
 /// /recurring/new          full screen over the shell, no bar («Nuevo
 ///                         gasto fijo»)
 /// /recurring/:id/edit     the same, for «Editar gasto fijo»
+/// /welcome                first-use steps, no bar; every route leads here
+///                         until they are finished, and never again after
 /// ```
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: homeRoute,
+    // `read`, not `watch`: a new value must not build a new router.
+    redirect: (context, state) {
+      final seen = ref.read(firstUseSeenProvider);
+      final atFirstUse = state.uri.path == firstUseRoute;
+      if (!seen && !atFirstUse) return firstUseRoute;
+      if (seen && atFirstUse) return homeRoute;
+      return null;
+    },
     routes: [
       ShellRoute(
         builder: (context, state, child) =>
@@ -157,6 +169,16 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
+      ),
+      GoRoute(
+        path: firstUseRoute,
+        builder: (context, state) => FirstUseScreen(
+          onFinished: () {
+            unawaited(ref.read(firstUseSeenProvider.notifier).finish());
+            // `go` leaves nothing to come back to.
+            context.go(homeRoute);
+          },
+        ),
       ),
       // Full screen, over the shell, like «Editar topes»: a half-filled
       // form does not share the screen with the tabs.

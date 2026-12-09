@@ -1189,5 +1189,114 @@
   "recurringBillPayHint": "Confirmar pago",
   "@recurringBillPayHint": {
     "description": "Inicio: what screen readers say a tap on a fixed expense card does: it opens 'Confirmar pago'."
+  },
+  "settingsFirstUseWelcomeTitle": "Te damos la bienvenida a monni",
+  "@settingsFirstUseWelcomeTitle": {
+    "description": "First use, step 1 (welcome): title."
+  },
+  "settingsFirstUseWelcomeDescription": "Registra lo que gastas y lo que ganas, y mira cuánto te queda cada mes.",
+  "@settingsFirstUseWelcomeDescription": {
+    "description": "First use, step 1 (welcome): what the app does."
+  },
+  "settingsFirstUseStart": "Empezar",
+  "@settingsFirstUseStart": {
+    "description": "First use, step 1 (welcome): button that goes to step 2."
+  },
+  "settingsFirstUseHowTitle": "Así funciona",
+  "@settingsFirstUseHowTitle": {
+    "description": "First use, step 2 (how it works): title."
+  },
+  "settingsFirstUseHowRegisterTitle": "Registra cada compra",
+  "@settingsFirstUseHowRegisterTitle": {
+    "description": "First use, step 2 (how it works): title of card 1."
+  },
+  "settingsFirstUseHowRegisterDescription": "Anótala el día que la haces, con su categoría.",
+  "@settingsFirstUseHowRegisterDescription": {
+    "description": "First use, step 2 (how it works): description of card 1."
+  },
+  "settingsFirstUseHowLimitTitle": "Pon un tope por categoría",
+  "@settingsFirstUseHowLimitTitle": {
+    "description": "First use, step 2 (how it works): title of card 2."
+  },
+  "settingsFirstUseHowLimitDescription": "Te avisamos dentro de la app cuando te acercas al límite.",
+  "@settingsFirstUseHowLimitDescription": {
+    "description": "First use, step 2 (how it works): description of card 2. The notice is inside the app; there are no push notifications."
+  },
+  "settingsFirstUseHowFixedTitle": "Marca tus gastos fijos",
+  "@settingsFirstUseHowFixedTitle": {
+    "description": "First use, step 2 (how it works): title of card 3."
+  },
+  "settingsFirstUseHowFixedDescription": "Arriendo, servicios y suscripciones: márcalos como pagados cada mes.",
+  "@settingsFirstUseHowFixedDescription": {
+    "description": "First use, step 2 (how it works): description of card 3."
+  },
+  "settingsFirstUseNext": "Siguiente",
+  "@settingsFirstUseNext": {
+    "description": "First use, step 2 (how it works): button that goes to step 3."
+  },
+  "settingsFirstUseCardTitle": "Si pagas con tarjeta de crédito",
+  "@settingsFirstUseCardTitle": {
+    "description": "First use, step 3 (credit cards): title."
+  },
+  "settingsFirstUseCardDescription": "Registra cada compra el día que la haces, aunque la pagues con tarjeta. No registres el pago de la factura de la tarjeta: ese dinero ya lo contaste y se duplicaría.",
+  "@settingsFirstUseCardDescription": {
+    "description": "First use, step 3 (credit cards): the rule."
+  },
+  "settingsFirstUseCardDoTitle": "Compra de {amount} con tarjeta",
+  "@settingsFirstUseCardDoTitle": {
+    "description": "First use, step 3 (credit cards): example of what to register.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsFirstUseCardDoDescription": "Regístrala hoy, en su categoría.",
+  "@settingsFirstUseCardDoDescription": {
+    "description": "First use, step 3 (credit cards): what to do with the purchase."
+  },
+  "settingsFirstUseCardDontTitle": "Pago de la factura de la tarjeta",
+  "@settingsFirstUseCardDontTitle": {
+    "description": "First use, step 3 (credit cards): example of what not to register."
+  },
+  "settingsFirstUseCardDontDescription": "No lo registres: contarías la compra dos veces.",
+  "@settingsFirstUseCardDontDescription": {
+    "description": "First use, step 3 (credit cards): why the bill payment is not registered."
+  },
+  "settingsFirstUseFinish": "Entendido",
+  "@settingsFirstUseFinish": {
+    "description": "First use, step 3 (credit cards): button that ends the first use and opens Inicio."
+  },
+  "settingsFirstUseProgressSemantic": "Paso {current} de {total}",
+  "@settingsFirstUseProgressSemantic": {
+    "description": "First use: what screen readers say for the step dots.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsFirstUseDoSemantic": "Sí se registra",
+  "@settingsFirstUseDoSemantic": {
+    "description": "First use, step 3 (credit cards): what screen readers say for the check."
+  },
+  "settingsFirstUseDontSemantic": "No se registra",
+  "@settingsFirstUseDontSemantic": {
+    "description": "First use, step 3 (credit cards): what screen readers say for the 'x'."
+  },
+  "settingsCreditCardHelpTitle": "¿Cómo registro mi tarjeta de crédito?",
+  "@settingsCreditCardHelpTitle": {
+    "description": "Credit card help sheet: title."
+  },
+  "settingsCreditCardHelpDescription": "Registra cada compra el día que la haces, aunque la pagues con tarjeta. No registres el pago de la factura de la tarjeta: lo contarías dos veces.",
+  "@settingsCreditCardHelpDescription": {
+    "description": "Credit card help sheet: the rule."
+  },
+  "settingsCreditCardHelpDone": "Entendido",
+  "@settingsCreditCardHelpDone": {
+    "description": "Credit card help sheet: button that closes it."
   }
 }
