@@ -57,6 +57,18 @@ dev_dependencies:
   flutter_native_splash: ^2.4.8
   flutter_test:
     sdk: flutter
+  sentry_dart_plugin: ^3.6.0
+
+# Debug symbol upload for release builds: app/tool/build_release.sh.
+# The release name comes from SENTRY_RELEASE and the token from
+# SENTRY_AUTH_TOKEN, never from this file.
+sentry:
+  org: monni-64
+  project: monni-app
+  upload_sources: true
+  dart_symbol_map_path: build/app/obfuscation.map.json
+  # No repository is linked in Sentry yet, so there are no commits to attach.
+  commits: "false"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
