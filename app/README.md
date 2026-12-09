@@ -15,3 +15,22 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## App icon and splash
+
+The sources are in `branding/`, exported from the Figma section 56:2073. They
+are not Flutter assets, so they do not ship with the app.
+
+| File | Size | Content |
+|---|---|---|
+| `icon.png` | 1024 x 1024 | Full icon, square corners |
+| `icon_foreground.png` | 432 x 432, transparent | White "m" of the Android layer (108 dp at 4x) |
+| `splash_logo.png` | 1152 x 1152, transparent | White "m" of the splash (288 dp at 4x) |
+
+After changing one, run this and commit the result:
+
+```bash
+app/tool/generate_branding.sh
+```
+
+iOS caches the splash: delete the app from the device to see a new one.
