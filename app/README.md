@@ -55,8 +55,8 @@ Settings > Client Keys) and pass it to Flutter:
 flutter run --dart-define-from-file=sentry.json
 ```
 
-Without the file the SDK stays off, so tests and plain `flutter run` send
-nothing. Debug builds report to the `debug` environment with every trace;
+Without the file the DSN is empty and the SDK stays off, so tests and plain
+`flutter run` send nothing. Debug builds report to the `debug` environment with every trace;
 release builds report to `production` with 10 % of traces. No personal data
 (IP addresses and the like) is sent.
 
