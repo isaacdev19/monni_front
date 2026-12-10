@@ -79,8 +79,55 @@ Then, from the repo root:
 app/tool/build_release.sh android
 ```
 
-Use `ios` for iOS. Without an Apple Distribution certificate the script
+Android also needs the upload key (see "Android signing" below). Use `ios`
+for iOS. Without an Apple Distribution certificate the script
 builds without code signing, which is still enough to upload the symbols.
 The upload tool downloads its own `sentry-cli` into `.dart_tool` on the first
 run. Android JVM frames (R8) are not symbolicated yet: that needs the Sentry
 Android Gradle plugin.
+
+## Android signing
+
+Google Play App Signing holds the key that signs the published app. We sign
+the bundles we upload with our own **upload key**. The key and its passwords
+never go in the repo.
+
+Create it once, outside the repo:
+
+```bash
+mkdir -p ~/.android-keys/monni && chmod 700 ~/.android-keys/monni
+keytool -genkeypair -v -keystore ~/.android-keys/monni/upload-keystore.jks \
+  -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 10000 -alias upload
+```
+
+PKCS12 uses one password for the keystore and the key. Avoid `\` in it: the
+properties file reads it as an escape. Back up the `.jks` file and the
+password in a password manager and in an encrypted copy off this computer.
+A lost upload key can be reset through Play support, but it takes days.
+
+Then copy `android/key.properties.example` to `android/key.properties`
+(ignored by git) and fill it in. Release builds use the upload key when that
+file exists and the debug key otherwise, so `flutter run --release` works
+without it. `tool/build_release.sh android` refuses to build without it and
+checks that the bundle is not signed with the debug key.
+
+Each upload to Play needs a higher build number: bump `version` in
+`pubspec.yaml` (`1.0.0+1` gives versionName `1.0.0` and versionCode `1`).
+
+### Release workflow
+
+`.github/workflows/release-android.yaml` builds the signed AAB on GitHub. It
+only runs by hand from `main` (Actions > Release Android > Run workflow) and
+reads these secrets from the `release` environment (Settings > Environments):
+
+| Secret | Value |
+|---|---|
+| `ANDROID_UPLOAD_KEYSTORE_BASE64` | `base64 -i ~/.android-keys/monni/upload-keystore.jks \| pbcopy` |
+| `ANDROID_UPLOAD_KEYSTORE_PASSWORD` | keystore password |
+| `ANDROID_UPLOAD_KEY_ALIAS` | `upload` |
+| `ANDROID_UPLOAD_KEY_PASSWORD` | key password (the same for PKCS12) |
+| `SENTRY_DSN` | the DSN in `sentry.json` |
+| `SENTRY_AUTH_TOKEN` | the Sentry organization token |
+
+The run uploads the Dart symbols to Sentry and keeps the AAB and the R8
+`mapping.txt` as an artifact for 14 days.
