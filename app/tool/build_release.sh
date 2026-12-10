@@ -6,7 +6,8 @@
 #                                          build/ios/iphoneos/Runner.app)
 #
 # Needs app/sentry.json (the DSN, see README.md) and SENTRY_AUTH_TOKEN in the
-# environment. The release is named monni@<version>, the same for the app and
+# environment. Android also needs app/android/key.properties with the upload
+# key, so a bundle for Play is never signed with the debug key. The release is named monni@<version>, the same for the app and
 # for the uploaded symbols, so Sentry can match them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -22,6 +23,10 @@ if [[ ! -f sentry.json ]]; then
 fi
 if [[ -z ${SENTRY_AUTH_TOKEN:-} ]]; then
   echo "SENTRY_AUTH_TOKEN is not set (see README.md)" >&2
+  exit 1
+fi
+if [[ $platform == android && ! -f android/key.properties ]]; then
+  echo "Missing app/android/key.properties with the upload key (see README.md)" >&2
   exit 1
 fi
 
@@ -46,6 +51,14 @@ build_args=(
 
 if [[ $platform == android ]]; then
   flutter build appbundle "${build_args[@]}"
+  bundle=build/app/outputs/bundle/release/app-release.aab
+  signer=$(keytool -J-Duser.language=en -printcert -jarfile "$bundle")
+  if [[ -z $signer || $signer == *"CN=Android Debug"* ]]; then
+    echo "$bundle is not signed with the upload key" >&2
+    exit 1
+  fi
+  echo "Signed with the upload key:"
+  grep -E 'Owner:|SHA256:' <<<"$signer"
 elif security find-identity -v -p codesigning | grep -q 'Apple Distribution'; then
   flutter build ipa "${build_args[@]}"
 else

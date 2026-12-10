@@ -1,0 +1,6 @@
+# Copy to android/key.properties (ignored by git) and fill in the upload key.
+# The keystore stays outside the repo. See app/README.md, "Android signing".
+storeFile=/Users/<you>/.android-keys/monni/upload-keystore.jks
+storePassword=<keystore password>
+keyAlias=upload
+keyPassword=<key password, the same as storePassword for PKCS12>
